@@ -80,3 +80,14 @@ func TestAddProjectAndReservedName(t *testing.T) {
 		t.Fatal("reserved names warn: " + r.Err)
 	}
 }
+
+func TestAddWarnsAboutClashingNames(t *testing.T) {
+	setup(t, "")
+	r := cli.MustRun(t, "add", "cd", "echo not really cd")
+	if !strings.Contains(r.Err, `"cd" is already a shell command`) || !strings.Contains(r.Err, "boost cd") {
+		t.Fatal(r.Err)
+	}
+	if load(t).Global.Aliases["cd"] == nil {
+		t.Fatal("without a terminal the alias is still saved")
+	}
+}

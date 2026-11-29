@@ -39,3 +39,20 @@ func TestQuotesAreEscaped(t *testing.T) {
 		t.Fatal(p)
 	}
 }
+
+func TestDirectRunHandlers(t *testing.T) {
+	cases := map[string][]string{
+		"bash":       {"command_not_found_handle()", "boost __has", "boost __run", "__boost_prev_cnf", "return 127"},
+		"zsh":        {"command_not_found_handler()", "boost __has", "boost __run", "__boost_prev_cnf", "return 127"},
+		"fish":       {"function fish_command_not_found", "boost __has", "boost __run", "__boost_prev_cnf"},
+		"powershell": {"CommandNotFoundAction", "boost __has", "boost __run", "__boostPrevCnf"},
+	}
+	for shell, wants := range cases {
+		s, _ := Script(shell, "/tmp/log")
+		for _, w := range wants {
+			if !strings.Contains(s, w) {
+				t.Errorf("%s script missing %q", shell, w)
+			}
+		}
+	}
+}

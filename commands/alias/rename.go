@@ -27,6 +27,10 @@ func NewRenameCmd() *cobra.Command {
 			if !ok {
 				return shared.NotFound(oldName)
 			}
+			newName, err := shared.ChooseName(newName, func(n string) bool { _, ok := ws.LookupIn(n, scope); return ok })
+			if err != nil {
+				return err
+			}
 			if _, exists := ws.LookupIn(newName, scope); exists {
 				return fmt.Errorf("alias %q already exists", newName)
 			}

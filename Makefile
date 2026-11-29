@@ -1,7 +1,7 @@
 VERSION ?= $(shell cat VERSION)
 LDFLAGS := -s -w -X github.com/Sajid-tech/command-shortner-cli/version.Version=$(VERSION)
 
-.PHONY: build install test unit e2e npm-test lint fmt vet clean npm-local
+.PHONY: build install test unit e2e npm-test lint fmt vet clean npm-local website
 
 build:
 	go build -trimpath -ldflags "$(LDFLAGS)" -o boost ./cmd/boost
@@ -29,6 +29,10 @@ vet:
 
 fmt:
 	gofmt -w .
+
+website:
+	go run ./tools/sitegen -out dist/website
+	@echo "preview: python3 -m http.server 8000 -d dist/website  then open http://localhost:8000"
 
 npm-local:
 	node scripts/npm/build.mjs $(VERSION) --current

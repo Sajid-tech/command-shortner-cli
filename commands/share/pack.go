@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/Sajid-tech/command-shortner-cli/app"
+	"github.com/Sajid-tech/command-shortner-cli/commands/shared"
 	"github.com/Sajid-tech/command-shortner-cli/config"
 	"github.com/Sajid-tech/command-shortner-cli/packs"
 	"github.com/Sajid-tech/command-shortner-cli/ui"
@@ -65,6 +66,7 @@ func NewPackCmd() *cobra.Command {
 			}
 			_ = st.Save()
 			ui.Success("Added %d alias(es) from the %s pack: %s", len(added), p.Name, strings.Join(added, ", "))
+			shared.WarnClashes(added)
 			if len(kept) > 0 {
 				fmt.Fprintln(ui.Out, ui.Dim.Render("  Kept your own: "+strings.Join(kept, ", ")))
 			}

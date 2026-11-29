@@ -5,6 +5,10 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 version="${1:-0.0.0-local}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+npm_cache="$(npm config get cache)"
+export GOPATH="$(go env GOPATH)" GOMODCACHE="$(go env GOMODCACHE)" GOCACHE="$(go env GOCACHE)"
+export HOME="$work/user" npm_config_cache="$npm_cache" SHELL=/bin/bash
+mkdir -p "$HOME"
 
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) platform=linux-x64 ;;
@@ -40,4 +44,8 @@ npm install -g --ignore-scripts --prefix "$work/launcher" "$work/command-shortne
 check "$work/launcher" "node launcher (install scripts off)"
 
 tar -tzf "$work/command-shortner-$version.tgz" | grep -Eq '\.go$' && { echo "Go source leaked into the npm package"; exit 1; }
+if [ -z "${CI:-}" ]; then
+  grep -q "boost shell setup (command-shortner)" "$HOME/.bashrc" || { echo "install did not set up the shell"; exit 1; }
+  echo "ok: shell setup added to the (temporary) .bashrc"
+fi
 echo "all npm install checks passed"

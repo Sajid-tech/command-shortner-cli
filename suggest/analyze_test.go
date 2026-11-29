@@ -8,6 +8,8 @@ import (
 )
 
 func TestAnalyze(t *testing.T) {
+	defer func(old func(string) bool) { IsCommand = old }(IsCommand)
+	IsCommand = func(string) bool { return false }
 	now := time.Now()
 	var cmds []history.Command
 	for i := 0; i < 4; i++ {

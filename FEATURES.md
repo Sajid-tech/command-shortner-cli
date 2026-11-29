@@ -1,133 +1,90 @@
-# Command Shortner (boost) – v2 Features (old TypeScript version)
+# boost features
 
-> This is the feature list of the old v2.3 TypeScript version, kept for reference.
-> boost v3 is written in Go and keeps all of these (except the ones marked as replaced in the README).
-> For the current features, see [README.md](README.md).
+A simple list of everything boost (version 3) can do. For examples and details, see the [README](README.md).
 
----
+## Install and update
 
-## 1. Install
+- Install or update with `npm install -g command-shortner`
+- Gives you the `boost` command (`command-shortner` works too)
+- Shows a short welcome after installing or updating
+- Sets up your shell automatically, so you can type aliases directly
+- Aliases from version 2 are copied over automatically
+- Checks for a new version once a day
 
-- Installed with `npm install -g command-shortner`
-- Gives two command names: `boost` and `command-shortner` (both do the same thing)
-- Shows a colorful "Installation Successful" box after install
-  - On Windows it also shows a tip to run `boost fix-windows`
+## Save and run commands
 
----
+- `boost add` saves a command under a short name
+- Run it with `boost <name>`, or just `<name>` in a new terminal
+- Warns you if a name is already a command on your computer, and lets you pick another
+- Extra words are added to the end of the command (`boost gl -5`)
+- `boost` alone opens a search: type, pick, run
+- `list`, `show`, `edit`, `rename`, `remove`, `undo`, `copy`, `find`
+- Descriptions and tags for your aliases
+- `--dry-run` shows what would run without running it
 
-## 2. Commands
+## Smarter commands
 
-### `boost add <alias> "<command>"`
-- Saves a long command under a short name
-- Alias can only use letters, numbers, `_` and `-`
-- Shows an error if the alias already exists
+- Placeholders: boost asks for values (`{{message}}`)
+- Default values (`{{port=3000}}`)
+- Pick from a list, like branches or containers (`{{branch: git branch}}`)
+- Different commands per operating system (Linux, macOS, Windows)
+- Run in a set folder, with set environment variables
 
-### `boost run <alias>`
-- Runs the saved command
-- Prints `▶ Running: <command>` before running
-- Option: `-s, --silent` → does not print the command
-- Counts how many times the alias was run (used by `stats`)
+## Projects and teams
 
-### `boost <alias>` (shortcut)
-- Same as `boost run <alias>`, just shorter
+- `.boost.yaml` project file, shared with your team through git (`boost init`)
+- Finds and runs project tasks: npm, pnpm, yarn, bun, make, just, Taskfile, deno, composer, Python, cargo, Go, Docker Compose (`boost tasks`)
+- `boost doctor` checks that tools and files are ready
+- `boost setup` gets a new team member ready
 
-### `boost list`
-- Shows all saved aliases in a neat list: `alias → command`
-- Shows "No commands saved yet" if empty
+## Workflows and dev stack
 
-### `boost remove <alias>`
-- Deletes an alias
-- Also deletes its usage count
-- Shows an error if the alias does not exist
+- Run many steps in order, or some at the same time
+- Retry failed steps, and continue from where it stopped (`--resume`)
+- `boost up` starts your whole dev stack in one terminal
+- `boost ps`, `boost logs`, `boost stop` for that stack
 
-### `boost chain-alias <a,b,c>`
-- Runs many aliases one after another (comma separated)
-- Stops if one of them fails
-- Option: `-s, --silent` → does not print each command
+## Safety
 
-### `boost interactive`
-- Opens a menu you control with arrow keys
-- Menu options:
-  - Run a command (pick from a list)
-  - List all commands
-  - Add a new command
-  - Remove a command (pick from a list)
-  - Chain commands (type aliases, comma or space separated)
-  - Export commands
-  - Exit
+- Asks before risky commands like `rm -rf` or `git push --force`
+- Your own confirmation questions
+- Guards: only run on a branch, with no uncommitted changes, with tools installed
+- Environment profiles (`--env staging`), and `prod` always asks first
+- Secrets stay in your OS keychain and never show on screen
 
-### `boost export [file]`
-- Saves all aliases to a JSON file
-- Default file: `./boost-commands.json`
+## History and stats
 
-### `boost import <file>`
-- Loads aliases from a JSON file
-- Overwrites aliases that already exist with the same name
+- `boost history` and `boost again`
+- Save a command's output (`--log`) and see it with `boost logs`
+- `boost stats` shows your most used aliases and how much typing you saved
+- Warns when a command gets much slower than usual
+- Desktop notification when a long command finishes
+- `boost clean` finds aliases you no longer use
 
-### `boost stats`
-- Shows a table of the most used aliases (highest first)
-- Columns: Alias, Run Count, Command
-- Marks aliases that were deleted as `(deleted)`
+## Shell and suggestions
 
-### `boost fix-windows`
-- Windows only
-- Creates a `boost.cmd` file in your home folder to help run `boost` in PowerShell
+- Press Tab to finish alias names (bash, zsh, fish, PowerShell)
+- Suggests saving long commands you type often (`boost suggest`)
+- `boost save-last` saves the command you just ran
+- `boost import --from-shell` brings in your existing shell aliases
 
----
+## Sharing
 
-## 3. Built-in Helpers
+- Export and import aliases as a file
+- Starter packs: git, docker, npm, k8s (`boost pack`)
+- Sync aliases between computers with a private GitHub Gist (`boost sync`)
 
-### Typo suggestions
-- If you type a wrong command, it suggests the closest one
-  - Example: `boost lst` → *Did you mean "boost list"?*
-- Also suggests close alias names
-  - Example: `boost run biuld` → *Did you mean "boost run build"?*
+## Servers
 
-### Update check
-- Checks npm for a newer version
-- Shows a yellow box if a new version is available
+- Run an alias on a server over SSH (`@server`), or on many at once (`@all`)
 
-### Welcome screen
-- Running just `boost` (no arguments) shows a colorful welcome box + help
+## AI (optional)
 
-### `--version` / `--help`
-- `boost --version` shows the version
-- `boost --help` shows all commands
+- `boost ask` turns a plain-English request into a command (Google Gemini)
+- `boost explain` explains a command or alias
+- `boost fix` explains why the last command failed
+- `boost mcp` lets AI coding tools run only the commands you approve
 
----
+## Menus
 
-## 4. How Commands Run
-
-- **Linux / macOS:** runs inside your shell (`$SHELL`, or `/bin/bash` if not set)
-- **Windows:** runs inside PowerShell
-- **Windows command translation:** changes common Linux commands to Windows ones
-  - Examples: `ls` → `dir`, `pwd` → `cd`, `cat` → `type`, `grep` → `findstr`, `clear` → `cls`
-  - Prints `Translated command: ...` when it changes something
-- **Custom shell:** a `shellOverride` setting can force a specific shell
-- Command output shows live in your terminal (colors and input work)
-- If the command fails, `boost` exits with an error code
-
----
-
-## 5. Where Data Is Saved
-
-- One JSON config file on your computer (managed by the `conf` library)
-  - Linux: `~/.config/command-shortner-nodejs/config.json`
-  - macOS: `~/Library/Preferences/command-shortner-nodejs/config.json`
-  - Windows: `%APPDATA%\command-shortner-nodejs\Config\config.json`
-- It stores 3 things:
-  - `commands` → your aliases
-  - `stats` → how many times each alias was run
-  - `settings` → `shellOverride`, `lastVersionCheck`
-
----
-
-## 6. Known Problems Today (not features, just for reference)
-
-- Commands with spaces don't run correctly (only the first word runs)
-- Windows translation uses CMD syntax but runs in PowerShell
-- Update check runs on every command (slows things down)
-- Usage count only works with `boost run`, not shortcut / chain / interactive
-- Interactive mode closes if a command fails
-- Import does not check alias names
-- `fix-windows` points to the wrong file path
+- `boost interactive` opens a simple menu for everything

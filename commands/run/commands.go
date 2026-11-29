@@ -9,5 +9,7 @@ func Commands() []*cobra.Command {
 		NewChainCmd(),
 		NewAgainCmd(),
 		NewInteractiveCmd(),
+		NewHasCmd(),
+		NewDirectRunCmd(),
 	}
 }

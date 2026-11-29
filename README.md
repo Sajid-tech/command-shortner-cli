@@ -2,7 +2,12 @@
 
 **boost (`command-shortner` on npm) saves long terminal commands as short aliases, and a lot more.**
 
-Type `boost deploy` instead of a 100-character command. Run any project's tasks (npm scripts, Makefile, just, cargo, go, docker compose) with one tool. Start your whole dev stack in one terminal. Stop yourself from running the wrong command on production. Works with bash, zsh, fish, PowerShell and CMD on Linux, macOS and Windows.
+- Type `boost deploy` (or just `deploy`) instead of a 100-character command.
+- Run any project's tasks with one tool: npm scripts, Makefile, just, cargo, go, docker compose.
+- Start your whole dev stack in one terminal.
+- Avoid running the wrong command on production.
+
+Works with bash, zsh, fish, PowerShell and CMD on Linux, macOS and Windows.
 
 [![npm version](https://img.shields.io/npm/v/command-shortner.svg)](https://www.npmjs.com/package/command-shortner)
 [![npm downloads](https://img.shields.io/npm/dm/command-shortner.svg)](https://www.npmjs.com/package/command-shortner)
@@ -11,7 +16,7 @@ Type `boost deploy` instead of a 100-character command. Run any project's tasks 
 
 Website: <https://sajiddev.is-a.dev/command-shortner-cli/>
 
-- **Fast.** A single small program. It starts instantly and doesn't need Node.js to run.
+- **Fast.** It starts instantly. npm is only used to install it.
 - **Works everywhere.** Linux, macOS and Windows (PowerShell and CMD).
 - **Simple first.** `boost add` and `boost <alias>` are all you need. Everything else is optional.
 
@@ -23,7 +28,11 @@ Website: <https://sajiddev.is-a.dev/command-shortner-cli/>
 npm install -g command-shortner
 ```
 
-This gives you two commands that do the same thing: `boost` (short) and `command-shortner`.
+This gives you the `boost` command (`command-shortner` works too).
+
+To update later, run the same command again.
+
+After installing or updating, boost shows a short welcome and sets up your shell, so in a new terminal you can type aliases directly.
 
 > Coming from version 2? Just update. Your saved aliases are copied over automatically the first time you run boost.
 
@@ -33,7 +42,7 @@ This gives you two commands that do the same thing: `boost` (short) and `command
 
 ```bash
 boost add gs "git status"      # save a command
-boost gs                       # run it
+boost gs                       # run it (or just: gs, in a new terminal)
 boost list                     # see all your aliases
 boost                          # search everything and pick one to run
 ```
@@ -53,7 +62,7 @@ That's it. Read on for the extra features when you need them.
 - [Safety: guards, confirmations, environments, secrets](#safety-guards-confirmations-environments-secrets)
 - [Different commands for each operating system](#different-commands-for-each-operating-system)
 - [Run on servers over SSH](#run-on-servers-over-ssh)
-- [Shell setup: tab completion and smart suggestions](#shell-setup-tab-completion-and-smart-suggestions)
+- [Shell setup: type aliases directly, tab completion, smart suggestions](#shell-setup-type-aliases-directly-tab-completion-smart-suggestions)
 - [History, logs and stats](#history-logs-and-stats)
 - [New team members: `boost doctor` and `boost setup`](#new-team-members-boost-doctor-and-boost-setup)
 - [Sync your aliases between computers](#sync-your-aliases-between-computers)
@@ -92,7 +101,7 @@ boost gl -5                    # runs: git log --oneline -5
 
 **Don't print the command before it runs:** `boost deploy --silent`
 
-> If an extra word looks like a boost option (for example `--yes`), put it after `--`:
+> If you need to pass a word that boost also uses (like `--yes`) to your command, put it after `--`:
 > `boost mycmd -- --yes`
 
 ---
@@ -110,7 +119,7 @@ boost gc message="fix login"   # or give it directly
 
 **Default values:** `{{port=3000}}` uses 3000 if you just press Enter.
 
-**Pick from a live list.** Add a command after `:` and boost shows its output as a list you can search:
+**Pick from a list.** Put a command after `:`. boost runs it and lets you pick from its output:
 
 ```bash
 boost add co   "git checkout {{branch: git branch --format='%(refname:short)'}}"
@@ -147,9 +156,10 @@ aliases:
   db: docker compose up -d postgres
 ```
 
-When you are inside that folder (or any folder below it), these aliases just work. Project aliases run from the project's root folder. Commit the file to git and everyone on the team gets the same shortcuts.
-
-If a project alias and one of your personal aliases have the same name, the project one wins while you're in that project.
+- Inside that folder (or any folder in it), these aliases just work.
+- They always run from the project's main folder.
+- Commit the file to git, and everyone on the team gets the same shortcuts.
+- If a project alias has the same name as one of yours, the project one is used inside that project.
 
 ---
 
@@ -172,9 +182,9 @@ boost dev                      # runs npm run dev
 boost make:migrate             # pick a specific tool when names clash
 ```
 
-boost reads: `package.json` (npm, pnpm, yarn, bun), `Makefile`, `justfile`, `Taskfile.yml`, `deno.json`, `composer.json`, `pyproject.toml` (uv, poetry, pdm, poe), `Cargo.toml`, `go.mod` and `docker-compose` / `compose` files.
+boost looks in these files: `package.json` (npm, pnpm, yarn, bun), `Makefile`, `justfile`, `Taskfile.yml`, `deno.json`, `composer.json`, `pyproject.toml` (uv, poetry, pdm, poe), `Cargo.toml`, `go.mod` and Docker Compose files.
 
-One command for every project, whatever tools it uses.
+So you use the same command in every project, whatever tools it uses.
 
 ---
 
@@ -187,7 +197,9 @@ boost add release --chain "lint+test,build,deploy"
 boost release
 ```
 
-Steps joined with `+` run **at the same time**. Steps separated by `,` run one after another. A step can be an alias, a project task, or a plain command.
+- Steps joined with `+` run **at the same time**.
+- Steps separated by `,` run one after another.
+- A step can be an alias, a project task, or a plain command.
 
 In `.boost.yaml` it looks like this:
 
@@ -195,7 +207,7 @@ In `.boost.yaml` it looks like this:
 aliases:
   release:
     steps:
-      - [lint, test]           # these two run in parallel
+      - [lint, test]           # these two run at the same time
       - build
       - push
       - deploy
@@ -302,7 +314,7 @@ boost deploy --env staging
 boost deploy --env prod        # always asks first
 ```
 
-The variables are set for the command, so use them as `$API_URL`. An environment named `prod`, `production` or `live` always asks for confirmation.
+Your command can use these values, like `$API_URL`. An environment named `prod`, `production` or `live` always asks before running.
 
 ### Secrets stay out of your files
 
@@ -311,7 +323,7 @@ boost secret set API_TOKEN     # saved in your OS keychain, not in a file
 boost add me 'curl -H "Authorization: Bearer {{secret:API_TOKEN}}" https://api.example.com/me'
 ```
 
-The token never shows up in your config, in git, or on screen (boost shows `••••` instead). In CI, where there is no keychain, boost reads an environment variable with the same name.
+The token is never saved in your files or git, and never shown on screen (boost shows `••••` instead). On build servers with no keychain, boost reads an environment variable with the same name.
 
 ---
 
@@ -349,25 +361,48 @@ boost uptime @all              # every host in your list
 boost disk @me@my-server.com   # any ssh address works too
 ```
 
-It uses your normal `ssh` setup and keys.
+It uses your normal `ssh` login and keys.
 
 ---
 
-## Shell setup: tab completion and smart suggestions
+## Shell setup: type aliases directly, tab completion, smart suggestions
 
-Add one line to your shell config:
+**You don't need to do anything.** boost sets this up when you install or update it. Just open a new terminal.
 
-| Shell | Add this line | To file |
+How it works:
+- boost adds one line to your shell's settings file (`~/.bashrc`, `~/.zshrc`, fish's `config.fish`, or your PowerShell profile).
+- The line only does something while boost is installed, so removing boost never breaks your shell.
+
+```bash
+boost shell --uninstall   # remove the line (updates won't add it back)
+boost shell --install     # add it again
+```
+
+To skip it when installing, set `BOOST_NO_SHELL_SETUP=1`. To add it yourself instead, here is the line for each shell:
+
+| Shell | Line | File |
 | --- | --- | --- |
 | bash | `eval "$(boost shell bash)"` | `~/.bashrc` |
 | zsh | `eval "$(boost shell zsh)"` | `~/.zshrc` |
 | fish | `boost shell fish \| source` | `~/.config/fish/config.fish` |
 | PowerShell | `boost shell powershell \| Out-String \| Invoke-Expression` | `$PROFILE` |
 
-You get:
+What you get:
 
-- **Tab completion** for commands and aliases: `boost de<TAB>` → `boost deploy`
-- **Smart suggestions.** boost notices long commands you type again and again:
+**1. Run aliases without typing `boost`.** Both of these work:
+
+```bash
+boost deploy      # always works
+deploy            # works in any new terminal
+```
+
+Real commands always come first. If an alias has the same name as a program on your computer (like `date`), typing `date` runs the real program, and your alias works as `boost date`. boost warns you about this when you save the alias, and offers to pick a different name.
+
+On a Mac, typing `deploy` alone works in zsh (the default shell). The old bash that comes with macOS (version 3) can't do it, so use `boost deploy` there, or install a newer bash with `brew install bash`.
+
+**2. Press Tab to finish names:** `boost de` + <kbd>Tab</kbd> → `boost deploy`
+
+**3. Smart suggestions.** boost notices long commands you type again and again:
 
 ```
 💡 You typed "docker compose logs -f --tail=100 api" 14 times this week. Save it as an alias: boost suggest
@@ -393,7 +428,7 @@ boost stats                    # most used aliases, and how much typing boost sa
 boost clean                    # find aliases you haven't used in 90 days and remove them
 ```
 
-Turn on logging for an alias permanently with `log: true`.
+To always save an alias's output, add `log: true` to it.
 
 boost also helps you notice problems:
 
@@ -401,7 +436,7 @@ boost also helps you notice problems:
 ⚠ build took 1m 34s, usually 40.0s (2.3× slower)
 ```
 
-Commands that take longer than 30 seconds show a desktop notification when they finish (change this with `notify_after`, see [Settings](#settings-and-where-data-is-stored)).
+Commands that take longer than 30 seconds show a desktop notification when they finish. You can change this with `notify_after` (see [Settings](#settings-and-where-data-is-stored)).
 
 ---
 
@@ -410,7 +445,7 @@ Commands that take longer than 30 seconds show a desktop notification when they 
 ```yaml
 setup:
   check:
-    node: ">=20"               # version rules: >=, >, <, <=, =, ^, ~
+    node: ">=20"               # needs Node.js 20 or newer
     docker: running            # installed AND running
     git: "*"                   # just needs to be installed
     files: [.env]
@@ -443,13 +478,13 @@ Your personal aliases are synced through a private GitHub Gist.
 3. Run `boost sync`. boost creates the gist and prints its id.
 4. On your other computers: `boost sync --gist <id>`
 
-After that, just run `boost sync`. boost works out which side changed. If both changed, it asks you which one to keep. You can also force a direction with `--push` or `--pull`.
+After that, just run `boost sync`. boost checks which computer changed. If both changed, it asks which one to keep. Use `--push` to upload or `--pull` to download.
 
 ---
 
 ## AI help (optional)
 
-These commands use Google Gemini and need your own Gemini API key, which is free at <https://aistudio.google.com/apikey>. They are off unless you use them, and nothing is sent anywhere until you do.
+These commands use Google Gemini. You need your own Gemini API key, which is free at <https://aistudio.google.com/apikey>. Nothing is sent anywhere unless you use these commands.
 
 ```bash
 boost secret set GEMINI_API_KEY      # or set the GEMINI_API_KEY environment variable
@@ -466,13 +501,13 @@ boost explain deploy           # explain an alias (or any command) in plain Engl
 boost fix                      # after a failed command: why did it fail, and how to fix it
 ```
 
-`boost fix` works best when the failed command was run with `--log`, so it can read the error. The default model is `gemini-3.8-flash`; change it with the `ai_model` setting.
+`boost fix` works best when the failed command was run with `--log`, so it can read the error. The default model is `gemini-3.8-flash`. You can change it with the `ai_model` setting.
 
 ---
 
 ## Let AI coding agents use your commands (MCP)
 
-`boost mcp` lets AI coding tools (Gemini CLI, Claude Code, Cursor and others) see and run **only the commands you approve**. The agent runs your real `test` command instead of guessing.
+AI coding tools (Gemini CLI, Claude Code, Cursor and others) can run your commands through `boost mcp`, but **only the ones you approve**. So the AI runs your real `test` command instead of guessing. (MCP is the standard way AI tools connect to other programs.)
 
 Approve commands with `agent: true` on an alias, or list them in `.boost.yaml`:
 
@@ -493,7 +528,7 @@ claude mcp add boost -- boost mcp
 
 Other tools: add an MCP server with the command `boost` and the argument `mcp`.
 
-Agents can't run anything that isn't approved, can't answer confirmation questions, and are blocked by guards, just like you.
+AI tools can't run anything you didn't approve, can't say "yes" to confirmation questions, and must pass your guards, just like you.
 
 ---
 
@@ -512,7 +547,7 @@ boost import backup.json       # asks what to do when an alias already exists
 boost import backup.json --overwrite
 ```
 
-`boost import` also reads the JSON files made by version 2.
+`boost import` also reads backup files made by version 2.
 
 ---
 
@@ -542,7 +577,7 @@ boost import backup.json --overwrite
 | `boost clean` | Remove aliases you no longer use |
 | `boost doctor` / `setup` | Check and prepare a project |
 | `boost secret set/get/list/rm` | Manage secrets in your keychain |
-| `boost shell <shell>` | Tab completion and smart suggestions |
+| `boost shell --uninstall` / `--install` | Turn the shell setup off or on |
 | `boost suggest` | Turn often-typed commands into aliases |
 | `boost save-last [alias]` | Save the command you just ran |
 | `boost sync` | Sync aliases between computers |
@@ -574,7 +609,7 @@ Run `boost <command> --help` for details on any command.
 
 ## Settings and where data is stored
 
-Your personal aliases live in one easy-to-read YAML file:
+Your personal aliases are saved in one easy-to-read text file:
 
 | System | File |
 | --- | --- |
@@ -603,13 +638,15 @@ settings:
 | `BOOST_NO_UPDATE_CHECK=1` | Turn off the update check |
 | `BOOST_NO_PROJECT=1` | Ignore `.boost.yaml` files |
 | `BOOST_SHELL` | Shell to run commands with |
+| `BOOST_NO_BANNER=1` | Don't show the welcome after installing or updating |
+| `BOOST_NO_SHELL_SETUP=1` | Don't add the shell setup line when installing or updating |
 
 ---
 
 ## Questions
 
 **What is a command shortener?**
-A tool that saves a long terminal command under a short name (an alias). Save `./scripts/deploy.sh --prod --region eu-west-1` once, then just type `boost deploy`.
+A tool that saves a long terminal command under a short name (an alias). Save `./scripts/deploy.sh --prod --region eu-west-1` once, then just type `deploy`.
 
 **How is boost different from aliases in `.bashrc` or `.zshrc`?**
 boost aliases work in every shell (bash, zsh, fish, PowerShell, CMD), can ask for values or let you pick from a list, can be shared with your team in a `.boost.yaml` file, sync between computers, and support workflows, guards and confirmations. You can import your existing shell aliases with `boost import --from-shell`.
@@ -618,7 +655,7 @@ boost aliases work in every shell (bash, zsh, fish, PowerShell, CMD), can ask fo
 It works with them. boost finds and runs tasks from package.json, Makefile, justfile, Taskfile, deno.json, composer.json, pyproject.toml, Cargo.toml, go.mod and docker-compose files, so you use one command in every project.
 
 **Does boost need Node.js?**
-Only for installing through npm. The installed program is a single native binary.
+No. npm is only used to install it. boost itself runs on its own.
 
 **Is it free?**
 Yes, free and open source (GPL-3.0).
@@ -627,7 +664,7 @@ Yes, free and open source (GPL-3.0).
 
 ## Building from source
 
-You need [Go](https://go.dev/dl/) 1.26 or newer.
+You need [Go](https://go.dev/dl/) 1.26.11 or newer.
 
 ```bash
 git clone https://github.com/Sajid-tech/command-shortner-cli.git

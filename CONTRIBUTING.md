@@ -4,7 +4,7 @@ Thanks for helping! Here is everything you need.
 
 ## Setup
 
-You need [Go](https://go.dev/dl/) 1.26 or newer. Node.js is only needed to test the npm packages.
+You need [Go](https://go.dev/dl/) 1.26.11 or newer. Node.js is only needed to test the npm packages.
 
 ```bash
 git clone https://github.com/Sajid-tech/command-shortner-cli.git
@@ -24,7 +24,7 @@ make lint       # formatting and code checks
 
 Every source file has a test file next to it (`add.go` → `add_test.go`). Please add or update tests with your change.
 
-Tests never touch your real boost data: they use a temporary `BOOST_HOME`. The AI, sync and SSH tests use fake servers, so no internet or accounts are needed.
+Tests never touch your real boost data or shell files: they use a temporary home folder. The AI, sync and SSH tests use fake servers, so no internet or accounts are needed.
 
 ## Where things live
 
@@ -42,14 +42,28 @@ Tests never touch your real boost data: they use a temporary `BOOST_HOME`. The A
 | `tasks` | Finds project tasks, one file per tool |
 | `stack` | `boost up` and friends |
 | `suggest` | Shell hooks, history readers, suggestions |
-| `...` | Smaller focused packages: placeholder, safety, checks, shell, secrets, ai, mcp, gistsync, ui, ... |
+| `shellsetup` | Adds and removes the shell setup line on install, update and `boost shell` |
+| `...` | Smaller packages, each with one job: placeholder, safety, checks, shell, secrets, ai, mcp, gistsync, ui, version, ... |
 | `testutil` | Test helpers (temporary boost folder, sample projects, CLI runner) |
 | `test/e2e` | End-to-end tests |
 | `test/testdata` | Sample projects, shell configs, history files, v2 config |
 | `test/npm` | npm install test |
 | `npm/`, `scripts/` | npm launcher, build and release scripts |
+| `website/` | Website layout template (`layout.tmpl`), home page text (`home.md`) and images |
+| `tools/sitegen` | Builds the website from `website/home.md` and the guides in `docs/` |
 | `docs/` | Longer guides |
 | `examples/` | Example `.boost.yaml` files |
+
+## Website
+
+The website is built from the guides in `docs/`, so updating a guide updates the website. To preview it:
+
+```bash
+make website
+python3 -m http.server 8000 -d dist/website
+```
+
+Then open <http://localhost:8000>. To add a new guide to the website, add it to the list in `tools/sitegen/pages.go`.
 
 ## Code style
 

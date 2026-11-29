@@ -6,21 +6,40 @@ import (
 	"time"
 
 	"github.com/Sajid-tech/command-shortner-cli/config"
+	"github.com/Sajid-tech/command-shortner-cli/shell"
 	"github.com/Sajid-tech/command-shortner-cli/testutil"
 )
 
 func TestRegistrySaveLoadAndStatus(t *testing.T) {
 	s := newStack(t, "stack:\n  db: echo\n  api: echo\n")
 	reg := s.Load()
-	reg.Services["db"] = &ProcInfo{PID: os.Getpid(), Started: time.Now().Add(-time.Minute)}
+	reg.Services["db"] = &ProcInfo{PID: os.Getpid(), Started: time.Now()}
 	reg.Services["api"] = &ProcInfo{PID: 999999}
 	s.save(reg)
+	time.Sleep(20 * time.Millisecond)
 	st := s.Status()
-	if len(st) != 2 || st[0].Name != "api" || st[0].Running || !st[1].Running || st[1].Uptime < time.Minute {
+	if len(st) != 2 || st[0].Name != "api" || st[0].Running || !st[1].Running || st[1].Uptime < 20*time.Millisecond {
 		t.Fatalf("%+v", st)
 	}
 	if s.HasLog("db") {
 		t.Fatal("no log yet")
+	}
+}
+
+func TestProcessesFromBeforeBootAreNotRunning(t *testing.T) {
+	if _, ok := shell.BootTime(); !ok {
+		t.Skip("boot time is not available on this system")
+	}
+	p := &ProcInfo{PID: os.Getpid(), Started: time.Unix(1, 0)}
+	if p.Running() {
+		t.Fatal("a process saved before the last boot must be treated as gone, even if its PID is in use")
+	}
+	if !(&ProcInfo{PID: os.Getpid(), Started: time.Now()}).Running() {
+		t.Fatal("a current process is running")
+	}
+	var missing *ProcInfo
+	if missing.Running() {
+		t.Fatal("nil entry")
 	}
 }
 

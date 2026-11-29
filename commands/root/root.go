@@ -57,6 +57,7 @@ func New(version string) *cobra.Command {
 	cmd.AddCommand(secret.Commands()...)
 	cmd.AddCommand(ai.Commands()...)
 	cmd.AddCommand(NewFixWindowsCmd())
+	cmd.AddCommand(NewWelcomeCmd(version))
 	return cmd
 }
 
@@ -100,6 +101,7 @@ func ExecuteArgs(version string, args []string) int {
 	app.Get().Version = version
 	root := New(version)
 	connect(root)
+	maybeFirstRunWelcome(version, args)
 	name, err := dispatch(root, args)
 	afterCommand(name)
 	return exitCode(err)

@@ -3,7 +3,7 @@ name: Website
 on:
   push:
     branches: [production]
-    paths: ["website/**", ".github/workflows/website.yml"]
+    paths: ["website/**", "docs/**", "tools/sitegen/**", ".github/workflows/website.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,8 +24,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+      - name: Test the website builder
+        run: go test ./tools/sitegen/...
+      - name: Build the website from the guides
+        run: go run ./tools/sitegen -out dist/website
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
-          path: website
+          path: dist/website
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

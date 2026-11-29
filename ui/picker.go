@@ -2,8 +2,10 @@ package ui
 
 import (
 	"errors"
+	"os"
 
 	"github.com/charmbracelet/huh"
+	"golang.org/x/term"
 )
 
 type Option struct {
@@ -11,11 +13,25 @@ type Option struct {
 	Value string
 }
 
-func listHeight(n int) int {
-	if n+2 > 15 {
-		return 15
+const pickerChrome = 6
+
+var terminalRows = func() int {
+	_, h, err := term.GetSize(int(os.Stdout.Fd()))
+	if err != nil || h <= 0 {
+		return 24
 	}
-	return n + 2
+	return h
+}
+
+func listHeight(options, rows int) (int, bool) {
+	visible := rows - pickerChrome
+	if visible < 5 {
+		visible = 5
+	}
+	if options <= visible {
+		return 0, false
+	}
+	return visible + 2, true
 }
 
 func Select(title string, options []Option, filter bool) (string, error) {
@@ -27,7 +43,10 @@ func Select(title string, options []Option, filter bool) (string, error) {
 		opts[i] = huh.NewOption(o.Label, o.Value)
 	}
 	var v string
-	sel := huh.NewSelect[string]().Title(title).Options(opts...).Value(&v).Height(listHeight(len(options)))
+	sel := huh.NewSelect[string]().Title(title).Options(opts...).Value(&v)
+	if h, needed := listHeight(len(options), terminalRows()); needed {
+		sel = sel.Height(h)
+	}
 	if filter {
 		sel = sel.Filtering(true)
 	}
@@ -41,8 +60,10 @@ func MultiSelect(title string, options []Option, preselectAll bool) ([]string, e
 		opts[i] = huh.NewOption(o.Label, o.Value).Selected(preselectAll)
 	}
 	var v []string
-	err := huh.NewForm(huh.NewGroup(
-		huh.NewMultiSelect[string]().Title(title).Options(opts...).Value(&v).Height(listHeight(len(options))),
-	)).WithTheme(theme()).Run()
+	sel := huh.NewMultiSelect[string]().Title(title).Options(opts...).Value(&v)
+	if h, needed := listHeight(len(options), terminalRows()); needed {
+		sel = sel.Height(h)
+	}
+	err := huh.NewForm(huh.NewGroup(sel)).WithTheme(theme()).Run()
 	return v, wrap(err)
 }

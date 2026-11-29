@@ -54,6 +54,10 @@ func NewAddCmd() *cobra.Command {
 				return err
 			}
 			ws := app.Get().WS()
+			name, err = shared.ChooseName(name, func(n string) bool { _, ok := ws.LookupIn(n, scope); return ok })
+			if err != nil {
+				return err
+			}
 			if _, exists := ws.LookupIn(name, scope); exists && !o.force {
 				return fmt.Errorf("alias %q already exists. Change it with \"boost edit %s\", or replace it with --force", name, name)
 			}

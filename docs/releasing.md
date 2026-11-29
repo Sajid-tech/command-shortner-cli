@@ -16,7 +16,9 @@ boost is written in Go, so it is built once for each system. Each build goes int
 | `command-shortner-win32-arm64` | Windows (ARM) |
 | `command-shortner` | The main package users install |
 
-The main package lists the others as `optionalDependencies`. npm installs only the one that matches the user's computer. After install, a small script replaces the launcher with the real program, so boost starts instantly. If install scripts are turned off, a tiny Node.js launcher runs the right program instead.
+The main package lists the others as `optionalDependencies`. npm installs only the one that matches the user's computer. After install, a small script:
+- swaps in the real program, so boost starts instantly (if install scripts are turned off, a tiny Node.js launcher runs the right program instead)
+- shows the welcome message and sets up the user's shell, so they can type aliases directly
 
 Users just run `npm install -g command-shortner`, the same as before.
 
@@ -33,8 +35,11 @@ Users just run `npm install -g command-shortner`, the same as before.
    - Value: the token from step 1
 3. **Create the `production` branch** (once): `git push origin main:production`
 4. **Recommended:** protect `production` (*Settings* → *Branches* → *Add rule*) so code only gets there through a reviewed pull request with passing tests.
+5. **For the website:** *Settings* → *Pages* → *Source*: **GitHub Actions**. Then *Settings* → *Environments* → **github-pages** → add `production` to the allowed branches.
 
-The workflow also publishes with npm provenance, which shows a "built and signed on GitHub Actions" badge on npm.
+npm tokens expire. When yours does, publishing fails with a login error: create a new token and update the `NPM_TOKEN` secret.
+
+Each release also gets a "provenance" badge on npm, which shows it was built from this repository by GitHub Actions.
 
 ## Publishing a new version
 

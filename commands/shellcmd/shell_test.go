@@ -1,6 +1,9 @@
 package shellcmd_test
 
 import (
+	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -32,5 +35,38 @@ func TestShellScripts(t *testing.T) {
 	t.Setenv("SHELL", "/usr/bin/zsh")
 	if r := cli.MustRun(t, "shell"); !strings.Contains(r.Out, "add-zsh-hook") {
 		t.Fatal("detects the shell")
+	}
+}
+
+func TestShellInstallAndUninstall(t *testing.T) {
+	setup(t, "")
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("SHELL", "/bin/bash")
+	t.Setenv("CI", "")
+	t.Setenv("BOOST_NO_SHELL_SETUP", "")
+	rc := filepath.Join(home, ".bashrc")
+	if runtime.GOOS == "darwin" {
+		rc = filepath.Join(home, ".bash_profile")
+	}
+	if r := cli.MustRun(t, "shell", "--install"); !strings.Contains(r.Out, "Open a new terminal") {
+		t.Fatal(r.All())
+	}
+	if r := cli.MustRun(t, "shell", "--install"); !strings.Contains(r.Out, "Already set up") {
+		t.Fatal(r.All())
+	}
+	data, _ := os.ReadFile(rc)
+	if !strings.Contains(string(data), "boost shell bash") {
+		t.Fatal(string(data))
+	}
+	if r := cli.MustRun(t, "shell", "--uninstall"); !strings.Contains(r.Out, "Removed the boost line") {
+		t.Fatal(r.All())
+	}
+	data, _ = os.ReadFile(rc)
+	if strings.Contains(string(data), "boost shell") {
+		t.Fatal(string(data))
+	}
+	if r := cli.Run(t, "shell", "--install", "--uninstall"); r.Code == 0 {
+		t.Fatal("both flags")
 	}
 }
