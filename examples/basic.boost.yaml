@@ -1,0 +1,14 @@
+aliases:
+  gs: git status -sb
+  gl: git log --oneline --graph -20
+  gc: git commit -m "{{message}}"
+  co: git checkout {{branch: git branch --format='%(refname:short)'}}
+  serve:
+    run: python3 -m http.server {{port=8000}}
+    desc: Serve this folder over HTTP
+  ip:
+    run:
+      linux: ip -brief address
+      mac: ifconfig | grep inet
+      windows: ipconfig
+    desc: Show my IP addresses

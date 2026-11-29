@@ -1,0 +1,4 @@
+{
+  "gs": "git status",
+  "dps": "docker ps"
+}

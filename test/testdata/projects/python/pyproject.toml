@@ -1,0 +1,11 @@
+[project]
+name = "sample"
+[project.scripts]
+serve = "app:main"
+
+[tool.poe.tasks]
+fmt = "black ."
+
+[tool.pdm.scripts]
+lint = "ruff check ."
+_ = {composite = []}

@@ -1,0 +1,40 @@
+aliases:
+  setup-db:
+    run: docker compose up -d postgres && npm run db:migrate
+    desc: Start the database and run migrations
+  reset-db:
+    run: docker compose down -v && docker compose up -d postgres && npm run db:migrate
+    desc: Wipe and recreate the local database
+    confirm: This deletes your local database. Continue?
+  api-test:
+    run: curl -s -H "Authorization: Bearer {{secret:API_TOKEN}}" $API_URL/health
+    desc: Check the API is up
+  restart-api:
+    run: sudo systemctl restart api
+    desc: Restart the API on a server (use with @host)
+
+envs:
+  staging:
+    vars:
+      API_URL: https://staging.example.com
+  prod:
+    vars:
+      API_URL: https://example.com
+
+hosts:
+  staging: deploy@staging.example.com
+  prod: [deploy@prod-1.example.com, deploy@prod-2.example.com]
+
+setup:
+  check:
+    node: ">=20"
+    docker: running
+    git: "*"
+    files: [.env]
+  steps:
+    - npm install
+    - cp .env.example .env
+    - setup-db
+
+mcp:
+  allow: [test, lint]

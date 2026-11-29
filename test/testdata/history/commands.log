@@ -1,0 +1,3 @@
+1764400000	docker compose logs -f --tail=100 api
+0	kubectl get pods -n production
+no-tab line
