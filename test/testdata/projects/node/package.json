@@ -1,0 +1,10 @@
+{
+  "name": "sample-node",
+  "scripts": {
+    "dev": "echo dev server",
+    "build": "echo building app",
+    "pretest": "echo before tests",
+    "test": "echo tests passed",
+    "prepare": "echo prepare"
+  }
+}

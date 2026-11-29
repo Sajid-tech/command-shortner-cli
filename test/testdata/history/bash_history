@@ -1,0 +1,5 @@
+#1764400000
+git status
+ls -la
+#1764400100
+docker compose logs -f api

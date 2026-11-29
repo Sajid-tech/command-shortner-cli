@@ -1,0 +1,50 @@
+aliases:
+  dev:
+    run: npm run dev
+    cwd: web
+    desc: Start the web app
+  test:
+    run: npm test
+    agent: true
+  lint:
+    run: npm run lint
+    agent: true
+  migrate:
+    run: npm run db:migrate
+    cwd: api
+  logs: docker compose logs -f --tail=100 {{service: docker compose ps --services}}
+  release:
+    steps:
+      - [lint, test]
+      - "npm run build"
+      - deploy
+    retry: 1
+  deploy:
+    run: ./scripts/deploy.sh
+    confirm: true
+    require:
+      branch: main
+      clean_git: true
+
+envs:
+  staging:
+    vars:
+      API_URL: https://staging.example.com
+  prod:
+    vars:
+      API_URL: https://example.com
+
+stack:
+  db:
+    run: docker compose up postgres
+    port: 5432
+  api:
+    run: npm run dev
+    cwd: api
+    env:
+      PORT: "4000"
+    wait_for: db
+  web:
+    run: npm run dev
+    cwd: web
+    wait_for: api
