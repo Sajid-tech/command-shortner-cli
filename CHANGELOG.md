@@ -20,13 +20,15 @@ boost is rewritten in Go. It starts instantly, works on Linux, macOS and Windows
 - Different commands per operating system
 - Run aliases on servers over SSH (`@host`, `@all`)
 - Smart suggestions from your shell history, `save-last`, `import --from-shell`
-- Tab completion for bash, zsh, fish and PowerShell (`boost shell`)
+- Type aliases directly (`deploy` instead of `boost deploy`) and tab completion for bash, zsh, fish and PowerShell, set up automatically on install and update (`boost shell --uninstall` to remove)
+- Warning when an alias name is already a command on your computer
 - History, `again`, saved logs, slowdown warnings, desktop notifications for long commands
 - `doctor` and `setup` to get new team members ready
 - Sync aliases between computers with a private GitHub Gist
 - Optional AI help with Google Gemini: `ask`, `explain`, `fix`
 - `boost mcp` lets AI coding agents run only the commands you approve
 - `edit`, `rename`, `show`, `copy`, `undo`, `clean`, starter packs
+- A short welcome with the version after installing or updating
 
 ### Fixed
 - Commands with more than one word now run correctly

@@ -46,7 +46,7 @@ aliases:
 | `desc` | A short description, shown in `list`, `show` and the picker |
 | `tags` | One tag or a list. Filter with `boost list --tag ops` |
 | `cwd` | Folder to run in. Relative paths start at the project root (project aliases) or the current folder (personal aliases). `~` works. |
-| `env` | Environment variables for this command. `$OTHER_VAR` is expanded. |
+| `env` | Environment variables for this command. You can use other variables in them, like `$HOME`. |
 | `confirm` | `true` for a default question, or your own question text |
 | `require` | Guards that must pass before the command runs |
 | `log` | Save the output of every run. See it with `boost logs <alias>` |
@@ -184,5 +184,7 @@ settings:
 | `BOOST_NO_PROJECT=1` | Ignore `.boost.yaml` files |
 | `BOOST_SHELL` | Shell to run commands with |
 | `BOOST_NONINTERACTIVE=1` | Never show prompts or pickers |
+| `BOOST_NO_BANNER=1` | Don't show the welcome after installing or updating |
+| `BOOST_NO_SHELL_SETUP=1` | Don't add the shell setup line when installing or updating |
 | `BOOST_GITHUB_TOKEN` | Token for `boost sync` (instead of the keychain) |
 | `GEMINI_API_KEY` | Key for `boost ask` / `explain` / `fix` (instead of the keychain) |

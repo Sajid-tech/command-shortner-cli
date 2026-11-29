@@ -124,6 +124,7 @@ func NewImportCmd() *cobra.Command {
 			}
 			_ = st.Save()
 			ui.Success("Imported: %d new, %d replaced, %d skipped", added, replaced, skipped)
+			shared.WarnClashes(config.SortedKeys(incoming))
 			if skipped > 0 && !overwrite && !ui.IsInteractive() {
 				fmt.Fprintln(ui.Out, ui.Dim.Render("  Use --overwrite to replace aliases that already exist."))
 			}

@@ -23,8 +23,8 @@ stack:
 | `run` | The command (or a map per OS, like aliases) |
 | `cwd` | Folder, relative to the project root |
 | `env` | Environment variables |
-| `port` | boost waits until this port accepts connections before starting services that wait for this one |
-| `wait_for` | One service or a list. They start first. |
+| `port` | boost waits until this port is open before starting the services that wait for this one |
+| `wait_for` | One service or a list of services that must start first |
 
 ## Commands
 
@@ -32,7 +32,7 @@ stack:
 boost up              # start everything; Ctrl+C stops everything
 boost up api          # start api and what it waits for
 boost up -d           # start in the background
-boost ps              # status, PID, port, uptime
+boost ps              # what is running, its port and how long
 boost logs api        # output of one service
 boost logs api -f     # keep following it
 boost stop api        # stop one service

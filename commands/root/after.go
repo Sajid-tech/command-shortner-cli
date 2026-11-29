@@ -13,7 +13,7 @@ import (
 	"github.com/Sajid-tech/command-shortner-cli/update"
 )
 
-var quietCommands = map[string]bool{"mcp": true, "shell": true, "completion": true, "__complete": true, "__completeNoDesc": true, "help": true}
+var quietCommands = map[string]bool{"mcp": true, "shell": true, "completion": true, "__complete": true, "__completeNoDesc": true, "help": true, "__has": true, "__welcome": true}
 
 func afterCommand(name string) {
 	a := app.Get()

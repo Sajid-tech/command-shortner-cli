@@ -4,16 +4,16 @@ No one can guarantee the #1 spot. Search engines also weigh downloads, GitHub st
 
 | Where | What is done |
 | --- | --- |
-| npm search | Rich description and 40+ keywords in [`npm/metadata.json`](../npm/metadata.json), including the common spelling "command shortener" |
+| npm search | A clear description and 40+ keywords in [`npm/metadata.json`](../npm/metadata.json), including the common spelling "command shortener" |
 | npm package page | The README starts with the search phrase "command shortener and alias manager", has badges and an FAQ |
-| Google | A website (`website/`) with title, description, canonical URL, Open Graph and Twitter cards, JSON-LD structured data (SoftwareApplication and FAQ), `robots.txt` and `sitemap.xml` |
+| Google | A website, built from the guides in `docs/`, with a page per guide and search tags: title, description, social previews, and data that helps Google show the FAQ in results. Plus `robots.txt` and `sitemap.xml`, which help Google find the page |
 | Social sharing | A 1200×630 preview image (`website/og-image.png`) |
 
 ## Steps only the repository owner can do
 
 These change public settings, so do them yourself once:
 
-1. **Turn on the website:** *Settings* → *Pages* → *Source*: **GitHub Actions**. The site is published when `website/` changes on the `production` branch.
+1. **Turn on the website:** *Settings* → *Pages* → *Source*: **GitHub Actions**, and in *Settings* → *Environments* → **github-pages**, allow the `production` branch. The site is published when `website/` or `docs/` changes on `production`.
 2. **Set the repository description, website and topics.** Topics are one of the biggest factors for GitHub search:
 
    ```bash

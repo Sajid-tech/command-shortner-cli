@@ -27,7 +27,7 @@ The default model is `gemini-3.8-flash`. Change it with `ai_model` in your setti
 
 ## AI coding agents (MCP)
 
-`boost mcp` starts an MCP server. AI coding tools can then see and run **only** the commands you approve.
+MCP is the standard way AI coding tools connect to other programs. `boost mcp` lets these tools see and run **only** the commands you approve.
 
 Approve commands one by one:
 
@@ -73,4 +73,4 @@ Agents cannot:
 - get around guards
 - see your secrets (output is returned, but secrets are only filled in for the command itself)
 
-Commands time out after 10 minutes, and very long output is cut to the last part.
+Commands stop after 10 minutes, and very long output is shortened to its last part.

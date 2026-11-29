@@ -3,6 +3,8 @@ package suggest
 import "testing"
 
 func TestNameFor(t *testing.T) {
+	defer func(old func(string) bool) { IsCommand = old }(IsCommand)
+	IsCommand = func(string) bool { return false }
 	cases := map[string]string{
 		"docker compose logs -f api":      "dcla",
 		"git status":                      "gs",
@@ -17,5 +19,13 @@ func TestNameFor(t *testing.T) {
 	}
 	if NameFor("git status", map[string]bool{"gs": true, "gs2": true}) != "gs3" {
 		t.Fatal("unique")
+	}
+}
+
+func TestNameForSkipsRealCommands(t *testing.T) {
+	defer func(old func(string) bool) { IsCommand = old }(IsCommand)
+	IsCommand = func(name string) bool { return name == "gs" }
+	if got := NameFor("git status", map[string]bool{}); got != "gs2" {
+		t.Fatal(got)
 	}
 }

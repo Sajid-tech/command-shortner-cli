@@ -74,6 +74,10 @@ func NewSaveLastCmd() *cobra.Command {
 			if err := domain.ValidateName(name); err != nil {
 				return err
 			}
+			name, err = shared.ChooseName(name, func(n string) bool { _, ok := ws.LookupIn(n, scope); return ok })
+			if err != nil {
+				return err
+			}
 			if _, exists := ws.LookupIn(name, scope); exists {
 				return fmt.Errorf("alias %q already exists", name)
 			}

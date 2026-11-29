@@ -21,16 +21,17 @@ boost gs
 
 That's the whole idea: save a long command once, run it with a short name.
 
-## 3. Turn on tab completion and smart suggestions
+## 3. Open a new terminal
 
-Add one line to your shell config, then open a new terminal:
+Installing boost also sets up your shell, so in a new terminal you can type your aliases directly, and press Tab to finish names:
 
-| Shell | Add this line | To file |
-| --- | --- | --- |
-| bash | `eval "$(boost shell bash)"` | `~/.bashrc` |
-| zsh | `eval "$(boost shell zsh)"` | `~/.zshrc` |
-| fish | `boost shell fish \| source` | `~/.config/fish/config.fish` |
-| PowerShell | `boost shell powershell \| Out-String \| Invoke-Expression` | `$PROFILE` |
+```bash
+gs          # same as: boost gs
+```
+
+boost adds one line to your shell config file for this. Remove it with `boost shell --uninstall`, or skip it during install with `BOOST_NO_SHELL_SETUP=1`.
+
+If a name is already a command on your computer (like `date`), the real command wins, and your alias works as `boost date`. boost warns you when you save such a name and lets you pick a different one.
 
 ## 4. Bring in what you already have
 

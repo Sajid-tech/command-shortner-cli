@@ -60,4 +60,4 @@ boost secret rm API_TOKEN
 
 Use them as `{{secret:API_TOKEN}}`. Secrets are stored in your operating system's keychain (macOS Keychain, Windows Credential Manager, or the Secret Service on Linux). They never appear in config files, history, logs or on screen; boost shows `••••` instead.
 
-In CI, where there is no keychain, boost reads an environment variable with the same name.
+On build servers with no keychain, boost reads an environment variable with the same name instead.

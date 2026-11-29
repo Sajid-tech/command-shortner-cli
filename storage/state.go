@@ -16,6 +16,9 @@ type State struct {
 	LastSuggestTip  time.Time                    `json:"last_suggest_tip,omitempty"`
 	LastSync        time.Time                    `json:"last_sync,omitempty"`
 	Secrets         []string                     `json:"secrets,omitempty"`
+	LastSeenVersion string                       `json:"last_seen_version,omitempty"`
+	ShellSetup      string                       `json:"shell_setup,omitempty"`
+	ShellFile       string                       `json:"shell_file,omitempty"`
 }
 
 func LoadState() *State {
