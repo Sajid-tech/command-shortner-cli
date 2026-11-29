@@ -69,6 +69,7 @@ func TestShowWelcomeOncePerVersion(t *testing.T) {
 
 func TestFirstRunWelcomeRules(t *testing.T) {
 	testutil.Home(t)
+	t.Setenv("CI", "")
 	oldInteractive := interactive
 	defer func() { interactive = oldInteractive }()
 	interactive = func() bool { return true }
@@ -144,6 +145,8 @@ func TestWelcomeWithoutTerminalStillSetsUpShell(t *testing.T) {
 
 func TestWelcomeCommandTTY(t *testing.T) {
 	testutil.Home(t)
+	t.Setenv("CI", "")
+	t.Setenv("BOOST_NO_BANNER", "")
 	oldOpen := openTerminal
 	defer func() { openTerminal = oldOpen }()
 	openTerminal = func() (*os.File, error) { return nil, errors.New("no terminal") }

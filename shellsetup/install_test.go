@@ -3,6 +3,7 @@ package shellsetup
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -42,7 +43,7 @@ func TestInstallIntoExistingFile(t *testing.T) {
 	if !strings.HasPrefix(text, "export A=1\nalias ll='ls -la'\n\n"+markerStart) {
 		t.Fatalf("existing content must be kept, with the block after it:\n%s", text)
 	}
-	if info, _ := os.Stat(file); info.Mode().Perm() != 0o600 {
+	if info, _ := os.Stat(file); runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatal("file permissions are kept")
 	}
 	again, _ := Install(Target{Shell: "bash", File: file})
