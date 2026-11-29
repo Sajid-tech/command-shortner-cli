@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sajid-tech.github.io/command-shortner-cli/sitemap.xml
+Sitemap: https://sajiddev.is-a.dev/command-shortner-cli/sitemap.xml

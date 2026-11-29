@@ -9,7 +9,7 @@ Type `boost deploy` instead of a 100-character command. Run any project's tasks 
 [![CI](https://github.com/Sajid-tech/command-shortner-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/Sajid-tech/command-shortner-cli/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
-Website: <https://sajid-tech.github.io/command-shortner-cli/>
+Website: <https://sajiddev.is-a.dev/command-shortner-cli/>
 
 - **Fast.** A single small program. It starts instantly and doesn't need Node.js to run.
 - **Works everywhere.** Linux, macOS and Windows (PowerShell and CMD).
