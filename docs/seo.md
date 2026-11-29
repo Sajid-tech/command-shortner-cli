@@ -19,7 +19,7 @@ These change public settings, so do them yourself once:
    ```bash
    gh repo edit Sajid-tech/command-shortner-cli \
      --description "Command shortener & alias manager CLI: save long terminal commands as short aliases, run project tasks, workflows and dev stacks. bash, zsh, fish, PowerShell." \
-     --homepage "https://sajid-tech.github.io/command-shortner-cli/" \
+     --homepage "https://sajiddev.is-a.dev/command-shortner-cli/" \
      --add-topic cli --add-topic command-line --add-topic alias --add-topic alias-manager \
      --add-topic command-shortener --add-topic shortcuts --add-topic productivity \
      --add-topic developer-tools --add-topic terminal --add-topic shell --add-topic bash \
@@ -28,7 +28,7 @@ These change public settings, so do them yourself once:
    ```
 
 3. **Set the social preview image:** *Settings* → *General* → *Social preview* → upload `website/og-image.png`.
-4. **Tell Google about the site:** add it in [Google Search Console](https://search.google.com/search-console) and submit `https://sajid-tech.github.io/command-shortner-cli/sitemap.xml`.
+4. **Tell Google about the site:** add it in [Google Search Console](https://search.google.com/search-console) and submit `https://sajiddev.is-a.dev/command-shortner-cli/sitemap.xml`.
 
 ## What helps most after that
 
