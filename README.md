@@ -398,6 +398,8 @@ deploy            # works in any new terminal
 
 Real commands always come first. If an alias has the same name as a program on your computer (like `date`), typing `date` runs the real program, and your alias works as `boost date`. boost warns you about this when you save the alias, and offers to pick a different name.
 
+On a Mac, typing `deploy` alone works in zsh (the default shell). The old bash that comes with macOS (version 3) can't do it, so use `boost deploy` there, or install a newer bash with `brew install bash`.
+
 **2. Press Tab to finish names:** `boost de` + <kbd>Tab</kbd> → `boost deploy`
 
 **3. Smart suggestions.** boost notices long commands you type again and again:

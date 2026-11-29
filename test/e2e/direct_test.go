@@ -12,6 +12,9 @@ func TestTypeAliasWithoutBoostInBash(t *testing.T) {
 	if err != nil {
 		t.Skip("bash not installed")
 	}
+	if v, _ := exec.Command(bash, "-c", "echo ${BASH_VERSINFO[0]}").Output(); strings.TrimSpace(string(v)) < "4" {
+		t.Skip("bash 4 or newer is needed to type aliases without boost")
+	}
 	e := newEnv(t)
 	e.config("aliases:\n  hello: echo hello direct\n  greet: echo \"hi {{name=you}}\"\n")
 	binDir := filepath.Dir(binary)
