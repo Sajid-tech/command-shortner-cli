@@ -1,0 +1,5 @@
+: 1764400000:0;git status
+: 1764400010:0;docker compose logs -f --tail=100 api
+: 1764400020:0;echo first \
+second line
+plain old entry

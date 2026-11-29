@@ -1,0 +1,8 @@
+export PATH=$HOME/bin:$PATH
+alias gs='git status'
+alias ll="ls -la"
+alias k=kubectl
+alias q='it'\''s'
+alias -- dash='echo dash'
+alias bad name='x'
+# alias commented='nope'

@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+"use strict";
+
+const { spawnSync } = require("child_process");
+
+const PLATFORMS = {
+  "linux x64": "command-shortner-linux-x64",
+  "linux arm64": "command-shortner-linux-arm64",
+  "darwin x64": "command-shortner-darwin-x64",
+  "darwin arm64": "command-shortner-darwin-arm64",
+  "win32 x64": "command-shortner-win32-x64",
+  "win32 arm64": "command-shortner-win32-arm64",
+};
+
+function fail(message) {
+  console.error("boost: " + message);
+  process.exit(1);
+}
+
+function binaryPath() {
+  const key = process.platform + " " + process.arch;
+  const pkg = PLATFORMS[key];
+  if (!pkg) {
+    fail("your system (" + key + ") is not supported yet. Please open an issue: https://github.com/Sajid-tech/command-shortner-cli/issues");
+  }
+  const exe = process.platform === "win32" ? "boost.exe" : "boost";
+  try {
+    return require.resolve(pkg + "/bin/" + exe);
+  } catch (e) {
+    fail("the " + pkg + " package is missing. Reinstall with: npm install -g command-shortner (without --omit=optional or --no-optional)");
+  }
+}
+
+const signals = ["SIGINT", "SIGTERM", "SIGHUP"];
+for (const s of signals) {
+  process.on(s, () => {});
+}
+
+const result = spawnSync(binaryPath(), process.argv.slice(2), { stdio: "inherit" });
+
+if (result.error) {
+  fail(result.error.message);
+}
+if (result.signal) {
+  for (const s of signals) {
+    process.removeAllListeners(s);
+  }
+  process.kill(process.pid, result.signal);
+}
+process.exit(result.status === null ? 1 : result.status);

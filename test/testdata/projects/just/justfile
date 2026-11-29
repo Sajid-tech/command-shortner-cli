@@ -1,0 +1,12 @@
+# Run the linter
+lint:
+  @echo lint
+
+test *args:
+  @echo test {{args}}
+
+_private:
+  @echo hidden
+
+set shell := ["bash", "-c"]
+alias l := lint

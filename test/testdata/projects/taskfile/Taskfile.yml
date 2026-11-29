@@ -1,0 +1,10 @@
+version: "3"
+tasks:
+  build:
+    desc: Build the app
+    cmds: [echo build]
+  helper:
+    internal: true
+    cmds: [echo hidden]
+  test:
+    cmds: [echo test]
