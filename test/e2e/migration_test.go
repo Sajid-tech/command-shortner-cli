@@ -9,18 +9,17 @@ import (
 )
 
 func TestUpgradeFromVersion2(t *testing.T) {
-	if runtime.GOOS != "linux" {
-		t.Skip("legacy path layout differs")
-	}
 	e := newEnv(t)
 	legacy, _ := os.ReadFile(filepath.Join(repoRoot(), "test", "testdata", "legacy", "config.json"))
-	var userHome string
+	vars := map[string]string{}
 	for _, v := range e.vars {
-		if strings.HasPrefix(v, "XDG_CONFIG_HOME=") {
-			userHome = strings.TrimPrefix(v, "XDG_CONFIG_HOME=")
-		}
+		k, val, _ := strings.Cut(v, "=")
+		vars[k] = val
 	}
-	dir := filepath.Join(userHome, "command-shortner-nodejs")
+	dir := filepath.Join(vars["XDG_CONFIG_HOME"], "command-shortner-nodejs")
+	if runtime.GOOS == "darwin" {
+		dir = filepath.Join(vars["HOME"], "Library", "Preferences", "command-shortner-nodejs")
+	}
 	os.MkdirAll(dir, 0o755)
 	os.WriteFile(filepath.Join(dir, "config.json"), legacy, 0o644)
 	r := e.ok("list")

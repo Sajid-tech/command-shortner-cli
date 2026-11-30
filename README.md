@@ -32,7 +32,7 @@ This gives you the `boost` command (`command-shortner` works too).
 
 To update later, run the same command again.
 
-After installing or updating, boost shows a short welcome and sets up your shell, so in a new terminal you can type aliases directly.
+After installing or updating, boost shows a short welcome and sets up your shell, so in a new terminal you can type aliases directly. If you run the install again when you already have the latest version, it tells you so, and if a newer version exists it shows the command to update.
 
 > Coming from version 2? Just update. Your saved aliases are copied over automatically the first time you run boost.
 
@@ -371,6 +371,7 @@ It uses your normal `ssh` login and keys.
 
 How it works:
 - boost adds one line to your shell's settings file (`~/.bashrc`, `~/.zshrc`, fish's `config.fish`, or your PowerShell profile).
+- On Windows it sets up every shell it finds: Windows PowerShell, PowerShell 7 and Git Bash.
 - The line only does something while boost is installed, so removing boost never breaks your shell.
 
 ```bash
@@ -382,7 +383,7 @@ To skip it when installing, set `BOOST_NO_SHELL_SETUP=1`. To add it yourself ins
 
 | Shell | Line | File |
 | --- | --- | --- |
-| bash | `eval "$(boost shell bash)"` | `~/.bashrc` |
+| bash | `eval "$(boost shell bash)"` | `~/.bashrc` (macOS: `~/.bash_profile`) |
 | zsh | `eval "$(boost shell zsh)"` | `~/.zshrc` |
 | fish | `boost shell fish \| source` | `~/.config/fish/config.fish` |
 | PowerShell | `boost shell powershell \| Out-String \| Invoke-Expression` | `$PROFILE` |
@@ -394,6 +395,14 @@ What you get:
 ```bash
 boost deploy      # always works
 deploy            # works in any new terminal
+```
+
+Typing aliases directly works in bash (including macOS's built-in bash 3.2), zsh, fish, PowerShell and Git Bash. In the old Windows CMD window, use `boost deploy`.
+
+**Windows PowerShell says scripts are disabled?** Windows blocks profile scripts by default on some computers, so the setup line can't run. boost tells you when this happens. Allow them once with:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
 Real commands always come first. If an alias has the same name as a program on your computer (like `date`), typing `date` runs the real program, and your alias works as `boost date`. boost warns you about this when you save the alias, and offers to pick a different name.
@@ -621,13 +630,15 @@ You can edit it by hand. Settings go under `settings:`:
 
 ```yaml
 settings:
-  shell: /bin/zsh              # shell used to run commands (default: your $SHELL, or PowerShell on Windows)
+  shell: /bin/zsh              # shell used to run commands (default: your $SHELL; on Windows, see below)
   editor: code --wait          # editor for boost edit (default: $VISUAL / $EDITOR)
   notify_after: 30             # desktop notification for commands longer than this many seconds (-1 = off)
   update_check: true           # check for new versions once a day
   safety: true                 # ask before dangerous-looking commands
   ai_model: gemini-3.8-flash   # model for boost ask / explain / fix
 ```
+
+**Windows:** by default boost runs aliases that only call programs (like `git pull && npm test`) through CMD, because it starts much faster. Everything else runs in PowerShell 7 if you have it, otherwise in Windows PowerShell. `&&` and `||` work in all of them. Set `shell` (or `BOOST_SHELL`) to always use one shell.
 
 **Environment variables:**
 

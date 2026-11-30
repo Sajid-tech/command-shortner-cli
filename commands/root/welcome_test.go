@@ -38,9 +38,6 @@ func TestWelcomeForExistingUsers(t *testing.T) {
 	if w, _ := WelcomeFor(st, "3.0.0"); w.Kind != ui.WelcomeUpdated || w.Previous != "" {
 		t.Fatalf("existing config means an update: %+v", w)
 	}
-	if runtime.GOOS != "linux" {
-		return
-	}
 	legacy := storage.LegacyConfigFiles()[0]
 	os.MkdirAll(filepath.Dir(legacy), 0o755)
 	os.WriteFile(legacy, []byte("{}"), 0o644)
@@ -52,17 +49,17 @@ func TestWelcomeForExistingUsers(t *testing.T) {
 func TestShowWelcomeOncePerVersion(t *testing.T) {
 	testutil.Home(t)
 	var first, second ui.CaptureBuffer
-	if !showWelcome(&first, nil, "3.0.0", false) || !strings.Contains(first.String(), "Installed") {
+	if !showWelcome(&first, nil, "3.0.0", welcomeOnce) || !strings.Contains(first.String(), "Installed") {
 		t.Fatal(first.String())
 	}
-	if showWelcome(&second, nil, "3.0.0", false) || second.String() != "" {
+	if showWelcome(&second, nil, "3.0.0", welcomeOnce) || second.String() != "" {
 		t.Fatal("must not repeat")
 	}
 	if storage.LoadState().LastSeenVersion != "3.0.0" {
 		t.Fatal("version is remembered")
 	}
 	var forced ui.CaptureBuffer
-	if !showWelcome(&forced, nil, "3.0.0", true) {
+	if !showWelcome(&forced, nil, "3.0.0", welcomeForce) {
 		t.Fatal("--force shows it again")
 	}
 }
@@ -105,7 +102,7 @@ func TestWelcomeSetsUpShell(t *testing.T) {
 	t.Setenv("CI", "")
 	t.Setenv("BOOST_NO_SHELL_SETUP", "")
 	var out ui.CaptureBuffer
-	showWelcome(&out, nil, "3.0.0", false)
+	showWelcome(&out, nil, "3.0.0", welcomeOnce)
 	if runtime.GOOS == "windows" {
 		return
 	}
@@ -122,7 +119,7 @@ func TestWelcomeSetsUpShell(t *testing.T) {
 		t.Fatal("install adds the shell line by default")
 	}
 	var again ui.CaptureBuffer
-	showWelcome(&again, nil, "3.0.1", false)
+	showWelcome(&again, nil, "3.0.1", welcomeOnce)
 	if !strings.Contains(again.String(), "works like") || strings.Contains(again.String(), "Open a new terminal") {
 		t.Fatal("on update, an existing setup is just mentioned:\n" + again.String())
 	}
@@ -166,5 +163,90 @@ func TestWelcomeCommandTTY(t *testing.T) {
 	data, _ := os.ReadFile(file)
 	if !strings.Contains(ui.StripANSI(string(data)), "made by Sajid Hussain") || storage.LoadState().LastSeenVersion != "3.0.0" {
 		t.Fatal(string(data))
+	}
+}
+
+func stubLatest(t *testing.T, latest string) {
+	t.Helper()
+	old := latestVersion
+	t.Cleanup(func() { latestVersion = old })
+	latestVersion = func(string) string { return latest }
+	t.Setenv("BOOST_NO_UPDATE_CHECK", "")
+}
+
+func TestInstallWelcome(t *testing.T) {
+	testutil.Home(t)
+	st := storage.LoadState()
+	if w := InstallWelcome(st, "3.0.0"); w.Kind != ui.WelcomeInstalled {
+		t.Fatalf("first install: %+v", w)
+	}
+	st.LastSeenVersion = "3.0.0"
+	if w := InstallWelcome(st, "3.0.0"); w.Kind != ui.WelcomeCurrent || w.Version != "3.0.0" {
+		t.Fatalf("reinstall of the same version: %+v", w)
+	}
+	if w := InstallWelcome(st, "3.0.1"); w.Kind != ui.WelcomeUpdated || w.Previous != "3.0.0" {
+		t.Fatalf("install of a newer version: %+v", w)
+	}
+}
+
+func TestNewerRelease(t *testing.T) {
+	testutil.Home(t)
+	stubLatest(t, "3.2.0")
+	if got := newerRelease("3.0.0"); got != "3.2.0" {
+		t.Fatalf("newer: %q", got)
+	}
+	if got := newerRelease("3.2.0"); got != "" {
+		t.Fatalf("same: %q", got)
+	}
+	if got := newerRelease("4.0.0"); got != "" {
+		t.Fatalf("older on npm: %q", got)
+	}
+	if got := newerRelease("dev"); got != "" {
+		t.Fatal("dev builds never check")
+	}
+	t.Setenv("BOOST_NO_UPDATE_CHECK", "1")
+	if got := newerRelease("3.0.0"); got != "" {
+		t.Fatal("respects BOOST_NO_UPDATE_CHECK")
+	}
+	stubLatest(t, "")
+	if got := newerRelease("3.0.0"); got != "" {
+		t.Fatal("offline")
+	}
+}
+
+func TestInstallBannerShowsEveryTime(t *testing.T) {
+	testutil.Home(t)
+	t.Setenv("CI", "")
+	t.Setenv("BOOST_NO_BANNER", "")
+	stubLatest(t, "")
+	oldOpen := openTerminal
+	defer func() { openTerminal = oldOpen }()
+	dir := t.TempDir()
+	run := func(name, version string) string {
+		file := filepath.Join(dir, name)
+		openTerminal = func() (*os.File, error) { return os.Create(file) }
+		cmd := NewWelcomeCmd(version)
+		cmd.SetArgs([]string{"--tty", "--install"})
+		if err := cmd.Execute(); err != nil {
+			t.Fatal(err)
+		}
+		return ui.StripANSI(testutil.ReadFile(t, file))
+	}
+	first := run("first", "3.0.0")
+	if !strings.Contains(first, "█▄▄") || !strings.Contains(first, "Installed") {
+		t.Fatal("first install:\n" + first)
+	}
+	again := run("again", "3.0.0")
+	if !strings.Contains(again, "█▄▄") || !strings.Contains(again, "Already installed") || !strings.Contains(again, "latest version") {
+		t.Fatal("reinstall must show the banner too:\n" + again)
+	}
+	stubLatest(t, "3.1.0")
+	behind := run("behind", "3.0.0")
+	if !strings.Contains(behind, "3.1.0 is available") || !strings.Contains(behind, ui.UpdateCommand) {
+		t.Fatal("reinstall of an old version shows the update:\n" + behind)
+	}
+	updated := run("updated", "3.1.0")
+	if !strings.Contains(updated, "Updated 3.0.0 → 3.1.0") {
+		t.Fatal("update:\n" + updated)
 	}
 }

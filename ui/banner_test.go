@@ -40,3 +40,24 @@ func TestGradientMix(t *testing.T) {
 		t.Fatal("mix")
 	}
 }
+
+func TestRenderWelcomeCurrent(t *testing.T) {
+	out := StripANSI(RenderWelcome(nil, Welcome{Kind: WelcomeCurrent, Version: "3.0.0"}))
+	for _, want := range []string{"█▄▄", "Already installed", "3.0.0 is the latest version", "aliases and settings are kept"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "is available") {
+		t.Fatal("no update line when current")
+	}
+	behind := StripANSI(RenderWelcome(nil, Welcome{Kind: WelcomeCurrent, Version: "3.0.0", Latest: "3.1.0"}))
+	if !strings.Contains(behind, "boost 3.1.0 is available") || !strings.Contains(behind, UpdateCommand) || strings.Contains(behind, "latest version") {
+		t.Fatal(behind)
+	}
+	for _, line := range strings.Split(behind, "\n") {
+		if len([]rune(line)) > 90 {
+			t.Errorf("line too wide: %q", line)
+		}
+	}
+}

@@ -4,19 +4,34 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/muesli/termenv"
 	"github.com/spf13/cobra"
 
+	"github.com/Sajid-tech/command-shortner-cli/checks"
 	"github.com/Sajid-tech/command-shortner-cli/platform"
 	"github.com/Sajid-tech/command-shortner-cli/shellsetup"
 	"github.com/Sajid-tech/command-shortner-cli/storage"
 	"github.com/Sajid-tech/command-shortner-cli/ui"
+	"github.com/Sajid-tech/command-shortner-cli/update"
 )
 
 var (
-	openTerminal = platform.OpenTerminal
-	interactive  = ui.IsInteractive
+	openTerminal  = platform.OpenTerminal
+	interactive   = ui.IsInteractive
+	latestVersion = func(current string) string {
+		return update.Checker{Current: current, Timeout: 2 * time.Second}.Fetch()
+	}
+)
+
+type welcomeMode int
+
+const (
+	welcomeOnce welcomeMode = iota
+	welcomeForce
+	welcomeInstall
 )
 
 func isReleaseVersion(v string) bool {
@@ -46,18 +61,40 @@ func WelcomeFor(st *storage.State, version string) (ui.Welcome, bool) {
 	return ui.Welcome{Kind: ui.WelcomeInstalled, Version: version}, true
 }
 
-func showWelcome(w io.Writer, r *lipgloss.Renderer, version string, force bool) bool {
+func InstallWelcome(st *storage.State, version string) ui.Welcome {
+	if w, ok := WelcomeFor(st, version); ok {
+		return w
+	}
+	return ui.Welcome{Kind: ui.WelcomeCurrent, Version: version}
+}
+
+func newerRelease(current string) string {
+	if !isReleaseVersion(current) || os.Getenv("BOOST_NO_UPDATE_CHECK") != "" {
+		return ""
+	}
+	latest := latestVersion(current)
+	if latest != "" && checks.Compare(latest, current) > 0 {
+		return latest
+	}
+	return ""
+}
+
+func showWelcome(w io.Writer, r *lipgloss.Renderer, version string, mode welcomeMode) bool {
 	st := storage.LoadState()
 	welcome, ok := WelcomeFor(st, version)
-	if !ok && !force {
+	switch {
+	case mode == welcomeInstall:
+		welcome = InstallWelcome(st, version)
+		welcome.Latest = newerRelease(version)
+	case !ok && mode == welcomeOnce:
 		return false
-	}
-	if !ok {
+	case !ok:
 		welcome = ui.Welcome{Kind: ui.WelcomeInstalled, Version: version}
 	}
 	setup := shellsetup.Auto(st)
 	welcome.ShellReady = setup.Ready()
 	welcome.ShellAdded = setup.Status == shellsetup.StatusAdded
+	welcome.ShellBlock = setup.Blocked()
 	if _, err := io.WriteString(w, ui.RenderWelcome(r, welcome)); err != nil {
 		return false
 	}
@@ -96,11 +133,20 @@ func maybeFirstRunWelcome(version string, args []string) {
 		setupWithoutBanner(version)
 		return
 	}
-	showWelcome(ui.Out, lipgloss.DefaultRenderer(), version, false)
+	showWelcome(ui.Out, lipgloss.DefaultRenderer(), version, welcomeOnce)
+}
+
+func terminalRenderer(term *os.File) (*lipgloss.Renderer, func()) {
+	colors, restore := platform.PrepareConsole(term)
+	r := lipgloss.NewRenderer(term)
+	if !colors {
+		r.SetColorProfile(termenv.Ascii)
+	}
+	return r, restore
 }
 
 func NewWelcomeCmd(version string) *cobra.Command {
-	var toTerminal, force bool
+	var toTerminal, force, install bool
 	cmd := &cobra.Command{
 		Use:    "__welcome",
 		Hidden: true,
@@ -109,8 +155,15 @@ func NewWelcomeCmd(version string) *cobra.Command {
 				setupWithoutBanner(version)
 				return nil
 			}
+			mode := welcomeOnce
+			switch {
+			case install:
+				mode = welcomeInstall
+			case force:
+				mode = welcomeForce
+			}
 			if !toTerminal {
-				showWelcome(ui.Out, lipgloss.DefaultRenderer(), version, force)
+				showWelcome(ui.Out, lipgloss.DefaultRenderer(), version, mode)
 				return nil
 			}
 			term, err := openTerminal()
@@ -119,11 +172,14 @@ func NewWelcomeCmd(version string) *cobra.Command {
 				return nil
 			}
 			defer term.Close()
-			showWelcome(term, lipgloss.NewRenderer(term), version, force)
+			r, restore := terminalRenderer(term)
+			defer restore()
+			showWelcome(term, r, version, mode)
 			return nil
 		},
 	}
 	cmd.Flags().BoolVar(&toTerminal, "tty", false, "write straight to the terminal")
 	cmd.Flags().BoolVar(&force, "force", false, "show even if already shown for this version")
+	cmd.Flags().BoolVar(&install, "install", false, "called by the npm installer: always show, including reinstalls")
 	return cmd
 }

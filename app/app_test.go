@@ -3,7 +3,6 @@ package app
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 
@@ -49,9 +48,6 @@ func TestBadConfigExits(t *testing.T) {
 
 func TestMigrationWelcome(t *testing.T) {
 	testutil.Home(t)
-	if runtime.GOOS != "linux" {
-		t.Skip("legacy path layout differs")
-	}
 	legacy := storage.LegacyConfigFiles()[0]
 	os.MkdirAll(filepath.Dir(legacy), 0o755)
 	os.WriteFile(legacy, []byte(`{"commands":{"gs":"git status"},"stats":{"gs":9}}`), 0o644)

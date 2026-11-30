@@ -26,7 +26,13 @@ func LogsDir() string     { return filepath.Join(Home(), "logs") }
 func StackDir() string    { return filepath.Join(Home(), "stack") }
 func CommandLog() string  { return filepath.Join(Home(), "commands.log") }
 
-func EnsureHome() error { return os.MkdirAll(Home(), PrivateDir) }
+func EnsureHome() error {
+	if err := os.MkdirAll(Home(), PrivateDir); err != nil {
+		return err
+	}
+	GiveBackToSudoUser(Home())
+	return nil
+}
 
 func LegacyConfigFiles() []string {
 	home, _ := os.UserHomeDir()

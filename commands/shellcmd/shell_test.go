@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Sajid-tech/command-shortner-cli/commands/shellcmd"
 	"github.com/Sajid-tech/command-shortner-cli/testutil/cli"
 )
 
@@ -68,5 +69,19 @@ func TestShellInstallAndUninstall(t *testing.T) {
 	}
 	if r := cli.Run(t, "shell", "--install", "--uninstall"); r.Code == 0 {
 		t.Fatal("both flags")
+	}
+}
+
+func TestZshCompdefIsGuarded(t *testing.T) {
+	setup(t, "")
+	r := cli.MustRun(t, "shell", "zsh")
+	if strings.Contains(r.Out, "\ncompdef _boost boost\n") {
+		t.Fatal("plain zsh on macOS has no compinit, so a bare compdef prints an error in every new terminal")
+	}
+	if !strings.Contains(r.Out, "(( ${+functions[compdef]} )) && compdef _boost boost") || !strings.Contains(r.Out, "compinit -i") {
+		t.Fatal(r.Out)
+	}
+	if got := shellcmd.GuardZshCompdef("a\ncompdef _x x\nb", "x"); !strings.Contains(got, "&& compdef _x x\nb") {
+		t.Fatal(got)
 	}
 }

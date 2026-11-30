@@ -24,15 +24,22 @@ type WelcomeKind string
 const (
 	WelcomeInstalled WelcomeKind = "installed"
 	WelcomeUpdated   WelcomeKind = "updated"
+	WelcomeCurrent   WelcomeKind = "current"
 )
+
+const UpdateCommand = "npm install -g command-shortner@latest"
 
 type Welcome struct {
 	Kind       WelcomeKind
 	Version    string
 	Previous   string
+	Latest     string
 	ShellReady bool
 	ShellAdded bool
+	ShellBlock bool
 }
+
+const ExecutionPolicyFix = "Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
 
 func gradient(r *lipgloss.Renderer, text string) string {
 	runes := []rune(text)
@@ -78,6 +85,13 @@ func RenderWelcome(r *lipgloss.Renderer, w Welcome) string {
 		}
 		b.WriteString(" " + green.Render("✔ Updated "+from+w.Version) + "\n")
 		b.WriteString("   " + dim.Render("What's new → ") + cyan.Render(RepoURL+"/releases/tag/v"+w.Version) + "\n")
+	case WelcomeCurrent:
+		if w.Latest == "" {
+			b.WriteString(" " + green.Render("✔ Already installed · boost "+w.Version+" is the latest version") + "\n")
+		} else {
+			b.WriteString(" " + green.Render("✔ Already installed · boost "+w.Version) + "\n")
+		}
+		b.WriteString("   " + dim.Render("Your aliases and settings are kept · run ") + cyan.Render("boost") + dim.Render(" to see them") + "\n")
 	default:
 		b.WriteString(" " + green.Render("✔ Installed. Try it:") + "\n")
 		rows := [][2]string{
@@ -89,6 +103,9 @@ func RenderWelcome(r *lipgloss.Renderer, w Welcome) string {
 			b.WriteString("   " + cyan.Render(row[0]) + strings.Repeat(" ", max(2, 28-len(row[0]))) + dim.Render(row[1]) + "\n")
 		}
 	}
+	if w.Latest != "" {
+		b.WriteString(" " + r.NewStyle().Foreground(lipgloss.Color("11")).Render("⬆ boost "+w.Latest+" is available") + dim.Render(" · update with: ") + cyan.Render(UpdateCommand) + "\n")
+	}
 	b.WriteString("\n")
 	switch {
 	case w.ShellAdded:
@@ -98,6 +115,10 @@ func RenderWelcome(r *lipgloss.Renderer, w Welcome) string {
 		b.WriteString(" " + dim.Render("Type aliases directly: ") + cyan.Render("deploy") + dim.Render(" works like ") + cyan.Render("boost deploy") + dim.Render(" (in new terminals)") + "\n")
 	default:
 		b.WriteString(" " + dim.Render(`Tip: add  eval "$(boost shell)"  to your shell config to type aliases directly`) + "\n")
+	}
+	if w.ShellBlock {
+		b.WriteString(" " + r.NewStyle().Foreground(lipgloss.Color("11")).Render("! PowerShell blocks profile scripts on this PC, so typing aliases directly is off.") + "\n")
+		b.WriteString("   " + dim.Render("Turn it on (one time): ") + cyan.Render(ExecutionPolicyFix) + "\n")
 	}
 	b.WriteString(" " + dim.Render("Docs → ") + cyan.Render(RepoURL) + "\n\n")
 	return b.String()
