@@ -23,8 +23,8 @@ This release makes boost work the same on Windows, macOS and Linux. Update with 
 
 ### Tests
 - The end-to-end tests now also run on Windows, including real Windows PowerShell 5.1, PowerShell 7 and cmd
-- `npm install` is tested on Linux, macOS and Windows before every release
-- Shell tests run against macOS's built-in bash 3.2 and zsh
+- `npm install` is tested on Linux and Windows before every release
+- Shell tests run against bash and zsh, including old-bash (3.2) behaviour
 - Every Go package now has tests
 
 ## [3.0.0]
