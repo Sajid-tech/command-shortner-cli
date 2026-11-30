@@ -42,11 +42,15 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
           go-version-file: go.mod
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
       - name: Install zsh so shell tests run on Linux too
         if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -y -q zsh
@@ -56,6 +60,13 @@ jobs:
         run: go test $(go list ./... | grep -v /test/)
       - name: End-to-end tests
         run: go test ./test/e2e/...
+      - name: npm install works (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: test/npm/install_test.sh "${{ needs.version.outputs.version }}"
+      - name: npm install works (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./test/npm/install_test.ps1 -Version "${{ needs.version.outputs.version }}"
 
   security:
     name: Security scan
@@ -69,34 +80,9 @@ jobs:
           go-version-file: go.mod
       - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
-  npm-install:
-    name: npm install works (${{ matrix.os }})
-    needs: version
-    if: needs.version.outputs.publish == 'true'
-    strategy:
-      fail-fast: true
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-        with:
-          go-version-file: go.mod
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 22
-      - name: Install from npm and run (Linux, macOS)
-        if: runner.os != 'Windows'
-        run: test/npm/install_test.sh "${{ needs.version.outputs.version }}"
-      - name: Install from npm and run (Windows)
-        if: runner.os == 'Windows'
-        shell: powershell
-        run: ./test/npm/install_test.ps1 -Version "${{ needs.version.outputs.version }}"
-
   publish:
     name: Build and publish
-    needs: [version, test, security, npm-install]
+    needs: [version, test, security]
     if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
