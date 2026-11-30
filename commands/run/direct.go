@@ -5,7 +5,28 @@ import (
 
 	"github.com/Sajid-tech/command-shortner-cli/app"
 	"github.com/Sajid-tech/command-shortner-cli/commands/shared"
+	"github.com/Sajid-tech/command-shortner-cli/suggest/hooks"
 )
+
+func NewFunctionsCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:    "__functions <shell>",
+		Hidden: true,
+		Args:   cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			var names []string
+			for _, e := range app.Get().WS().Entries() {
+				names = append(names, e.Name)
+			}
+			out, err := hooks.Functions(args[0], names)
+			if err != nil {
+				return err
+			}
+			_, err = cmd.OutOrStdout().Write([]byte(out))
+			return err
+		},
+	}
+}
 
 func NewHasCmd() *cobra.Command {
 	return &cobra.Command{

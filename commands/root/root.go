@@ -18,6 +18,7 @@ import (
 	"github.com/Sajid-tech/command-shortner-cli/commands/shared"
 	"github.com/Sajid-tech/command-shortner-cli/commands/shellcmd"
 	"github.com/Sajid-tech/command-shortner-cli/commands/stack"
+	"github.com/Sajid-tech/command-shortner-cli/platform"
 	"github.com/Sajid-tech/command-shortner-cli/ui"
 )
 
@@ -94,6 +95,10 @@ func IsSubcommand(root *cobra.Command, name string) bool {
 }
 
 func Execute(version string) int {
+	_, restoreOut := platform.PrepareConsole(os.Stdout)
+	defer restoreOut()
+	_, restoreErr := platform.PrepareConsole(os.Stderr)
+	defer restoreErr()
 	return ExecuteArgs(version, os.Args[1:])
 }
 

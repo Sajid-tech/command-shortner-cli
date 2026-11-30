@@ -40,6 +40,7 @@ func AppendHistory(e HistoryEntry) error {
 	if err != nil {
 		return err
 	}
+	GiveBackToSudoUser(HistoryFile())
 	data, _ := json.Marshal(e)
 	_, err = f.Write(append(data, '\n'))
 	f.Close()

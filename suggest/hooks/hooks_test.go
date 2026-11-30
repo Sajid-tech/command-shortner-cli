@@ -45,7 +45,7 @@ func TestDirectRunHandlers(t *testing.T) {
 		"bash":       {"command_not_found_handle()", "boost __has", "boost __run", "__boost_prev_cnf", "return 127"},
 		"zsh":        {"command_not_found_handler()", "boost __has", "boost __run", "__boost_prev_cnf", "return 127"},
 		"fish":       {"function fish_command_not_found", "boost __has", "boost __run", "__boost_prev_cnf"},
-		"powershell": {"CommandNotFoundAction", "boost __has", "boost __run", "__boostPrevCnf"},
+		"powershell": {"CommandNotFoundAction", "$global:__boostExe __has", "$global:__boostExe __run", "__boostPrevCnf"},
 	}
 	for shell, wants := range cases {
 		s, _ := Script(shell, "/tmp/log")
@@ -54,5 +54,57 @@ func TestDirectRunHandlers(t *testing.T) {
 				t.Errorf("%s script missing %q", shell, w)
 			}
 		}
+	}
+}
+
+func TestPowerShellCallsBoostExeDirectly(t *testing.T) {
+	old := Executable
+	defer func() { Executable = old }()
+	Executable = func() string { return `C:\Users\it's\npm\node_modules\command-shortner-win32-x64\bin\boost.exe` }
+	s, _ := Script("powershell", "log")
+	if !strings.Contains(s, `$global:__boostExe = 'C:\Users\it''s\npm\node_modules\command-shortner-win32-x64\bin\boost.exe'`) {
+		t.Fatal("the hook skips the node wrapper and calls boost.exe:\n" + s)
+	}
+	if !strings.Contains(s, "$global:__boostExe = 'boost'") {
+		t.Fatal("falls back to boost on PATH if the exe moved")
+	}
+	Executable = func() string { return "/tmp/go-build/hooks.test" }
+	if BoostExecutable() != "boost" {
+		t.Fatal("only a real boost binary is embedded")
+	}
+	Executable = func() string { return "" }
+	if BoostExecutable() != "boost" {
+		t.Fatal("unknown executable")
+	}
+}
+
+func TestBashFallbackForOldBash(t *testing.T) {
+	s, _ := Script("bash", "log")
+	if !strings.Contains(s, `BASH_VERSINFO[0]:-0}" -lt 4`) || !strings.Contains(s, "boost __functions bash") {
+		t.Fatal("bash 3 (macOS default) has no command_not_found_handle, so aliases become functions")
+	}
+}
+
+func TestFunctions(t *testing.T) {
+	out, err := Functions("bash", []string{"deploy", "git-update", "bad name", "x;rm", "9lives", "_ok"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`type deploy >/dev/null 2>&1 || deploy() { command boost __run deploy "$@"; }`,
+		`git-update() { command boost __run git-update "$@"; }`,
+		`_ok() {`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in\n%s", want, out)
+		}
+	}
+	for _, bad := range []string{"bad name", "x;rm", "9lives"} {
+		if strings.Contains(out, bad) {
+			t.Errorf("unsafe name %q must be skipped", bad)
+		}
+	}
+	if _, err := Functions("zsh", nil); err == nil {
+		t.Fatal("only bash")
 	}
 }

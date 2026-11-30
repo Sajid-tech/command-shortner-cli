@@ -51,13 +51,11 @@ func TestDetect(t *testing.T) {
 }
 
 func TestDetectPowerShell(t *testing.T) {
-	old := PowerShellProfile
-	defer func() { PowerShellProfile = old }()
-	PowerShellProfile = func() string { return `C:\Users\me\Documents\PowerShell\profile.ps1` }
-	if got, err := Detect("C:/Users/me", "", "windows"); err != nil || got.Shell != "powershell" || got.File == "" {
+	stubWindows(t, []PowerShellInfo{{Profile: `C:\Users\me\Documents\PowerShell\profile.ps1`, Policy: "RemoteSigned"}}, false)
+	if got, err := Detect("C:/Users/me", "", "windows"); err != nil || got.Shell != "powershell" || got.File == "" || got.Blocked {
 		t.Fatal(got, err)
 	}
-	PowerShellProfile = func() string { return "" }
+	stubWindows(t, nil, false)
 	if _, err := Detect("C:/Users/me", "", "windows"); err == nil {
 		t.Fatal("no PowerShell found")
 	}

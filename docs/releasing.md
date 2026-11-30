@@ -44,17 +44,17 @@ Each release also gets a "provenance" badge on npm, which shows it was built fro
 ## Publishing a new version
 
 1. On your branch, change the `VERSION` file to the new number, for example `3.0.1`.
-2. Add a `## [3.0.1]` section at the top of `CHANGELOG.md`. It becomes the GitHub release notes.
+2. Add a `## [3.0.1]` section at the top of `CHANGELOG.md`. It becomes the GitHub release notes. **This is required:** if the section is missing, the Release preview check fails and the release stops before publishing.
 3. Open a pull request into `production`. The **Release preview** check tells you whether merging will publish.
 4. Merge it.
 
 GitHub Actions then:
 
-1. reads the `VERSION` file and checks whether that version is already on npm
+1. reads the `VERSION` file, checks whether that version is already on npm, and checks that `CHANGELOG.md` has its release notes
 2. runs these checks at the same time:
-   - all unit tests on Linux, macOS and Windows, plus the end-to-end tests
+   - all unit tests and end-to-end tests on Linux, macOS and Windows (including real Windows PowerShell 5.1, PowerShell 7, cmd, macOS bash 3.2 and zsh)
    - a security scan of boost and every library it uses (`govulncheck`)
-   - a real `npm install` of the packages, to make sure installing works
+   - a real `npm install` of the packages on Linux, macOS and Windows, then running aliases with `&&`
 3. **only if every check passes**, builds boost for all 6 systems
 4. publishes the 6 platform packages, then the main `command-shortner` package
 5. creates the git tag `v3.0.1` and a GitHub Release with downloadable files
@@ -83,6 +83,12 @@ make npm-test
 ```
 
 This builds the packages for your system, installs them globally into a temporary folder (with and without install scripts), runs boost, and checks that no source code is inside.
+
+On Windows, run the same test in PowerShell:
+
+```powershell
+./test/npm/install_test.ps1 -Version 0.0.0-local
+```
 
 To see what would be published without publishing:
 

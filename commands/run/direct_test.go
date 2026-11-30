@@ -44,3 +44,19 @@ func TestHiddenFromHelp(t *testing.T) {
 		t.Fatal(r.Out)
 	}
 }
+
+func TestFunctionsForOldBash(t *testing.T) {
+	setup(t, "aliases:\n  deploy: echo shipping\n  git-update: git pull\n  \"bad name\": echo x\n")
+	r := cli.MustRun(t, "__functions", "bash")
+	for _, want := range []string{"deploy() { command boost __run deploy", "git-update() {"} {
+		if !strings.Contains(r.Out, want) {
+			t.Fatalf("missing %q in %s", want, r.Out)
+		}
+	}
+	if strings.Contains(r.Out, "bad name") {
+		t.Fatal("names that are not valid functions are skipped")
+	}
+	if r := cli.Run(t, "__functions", "zsh"); r.Code == 0 {
+		t.Fatal("only bash needs functions")
+	}
+}

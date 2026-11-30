@@ -20,6 +20,7 @@ func setupHome(t *testing.T) string {
 	t.Setenv("CI", "")
 	t.Setenv("BOOST_NO_SHELL_SETUP", "")
 	t.Setenv("SUDO_USER", "")
+	stubWindows(t, nil, false)
 	return home
 }
 

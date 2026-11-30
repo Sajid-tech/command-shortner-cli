@@ -50,6 +50,9 @@ func Install(t Target) (bool, error) {
 		mode = info.Mode().Perm()
 	}
 	var b strings.Builder
+	if len(existing) == 0 && t.Prelude != "" {
+		b.WriteString(t.Prelude + "\n")
+	}
 	b.Write(existing)
 	if len(existing) > 0 && !strings.HasSuffix(string(existing), "\n") {
 		b.WriteString("\n")

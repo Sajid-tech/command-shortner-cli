@@ -43,5 +43,9 @@ func CreatePrivate(path string) (*os.File, error) {
 	if err := os.MkdirAll(filepath.Dir(path), PrivateDir); err != nil {
 		return nil, err
 	}
-	return os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, PrivateFile)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, PrivateFile)
+	if err == nil {
+		GiveBackToSudoUser(path)
+	}
+	return f, err
 }

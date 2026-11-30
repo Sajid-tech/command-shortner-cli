@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/Sajid-tech/command-shortner-cli/shellsetup"
 )
 
 func Home(t *testing.T) string {
@@ -28,7 +30,16 @@ func Home(t *testing.T) string {
 	if sh := PosixShell(); sh != "" {
 		t.Setenv("BOOST_SHELL", sh)
 	}
+	NoSystemShells(t)
 	return boost
+}
+
+func NoSystemShells(t *testing.T) {
+	t.Helper()
+	oldProfiles, oldGitBash := shellsetup.PowerShellProfiles, shellsetup.GitBashInstalled
+	t.Cleanup(func() { shellsetup.PowerShellProfiles, shellsetup.GitBashInstalled = oldProfiles, oldGitBash })
+	shellsetup.PowerShellProfiles = func() []shellsetup.PowerShellInfo { return nil }
+	shellsetup.GitBashInstalled = func() bool { return false }
 }
 
 func PosixShell() string {

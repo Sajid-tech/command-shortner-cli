@@ -3,7 +3,6 @@ package config
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 
 	"github.com/Sajid-tech/command-shortner-cli/storage"
@@ -25,9 +24,6 @@ func TestMigrateLegacyData(t *testing.T) {
 
 func TestLoadMigratesOnce(t *testing.T) {
 	testutil.Home(t)
-	if runtime.GOOS != "linux" {
-		t.Skip("legacy path layout differs")
-	}
 	legacy := storage.LegacyConfigFiles()[0]
 	os.MkdirAll(filepath.Dir(legacy), 0o755)
 	os.WriteFile(legacy, []byte(legacyJSON), 0o644)
