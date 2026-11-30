@@ -31,8 +31,8 @@ try {
   if ($LASTEXITCODE) { throw 'npm install failed' }
   $boost = Join-Path $prefix 'boost.cmd'
 
-  $version = (& $boost --version) -join "`n"
-  Check 'boost --version' ($version -match [regex]::Escape("boost $Version")) $version
+  $versionOutput = (& $boost --version) -join "`n"
+  Check 'boost --version' ($versionOutput -match [regex]::Escape("boost $Version")) $versionOutput
 
   & $boost add gu 'git --version && git --version' | Out-Null
   $out = (& $boost gu) -join "`n"
