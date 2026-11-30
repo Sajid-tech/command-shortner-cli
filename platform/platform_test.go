@@ -2,6 +2,7 @@ package platform
 
 import (
 	"encoding/base64"
+	"os"
 	"strings"
 	"testing"
 )
@@ -31,4 +32,25 @@ func TestEditor(t *testing.T) {
 	if Editor("") != "myedit" || Editor("code --wait") != "code --wait" {
 		t.Fatal("editor order")
 	}
+}
+
+func TestTerminalDevice(t *testing.T) {
+	if TerminalDevice("windows") != "CONOUT$" || TerminalDevice("linux") != "/dev/tty" || TerminalDevice("darwin") != "/dev/tty" {
+		t.Fatal("terminal device")
+	}
+}
+
+func TestPrepareConsoleIsSafe(t *testing.T) {
+	ok, restore := PrepareConsole(nil)
+	restore()
+	if ok {
+		t.Fatal("nil file has no console")
+	}
+	f, err := os.CreateTemp(t.TempDir(), "out")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	_, restore = PrepareConsole(f)
+	restore()
 }

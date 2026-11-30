@@ -61,9 +61,12 @@ function quietInstall() {
 }
 
 function welcomeAndShellSetup(binary) {
-  const runEnv = quietInstall() ? Object.assign({}, env, { BOOST_NO_BANNER: "1" }) : env;
+  const runEnv = Object.assign({}, process.env);
+  if (quietInstall()) {
+    runEnv.BOOST_NO_BANNER = "1";
+  }
   try {
-    execFileSync(binary, ["__welcome", "--tty"], { stdio: "ignore", env: runEnv, timeout: 15000 });
+    execFileSync(binary, ["__welcome", "--tty", "--install"], { stdio: "ignore", env: runEnv, timeout: 20000 });
   } catch (ignored) {}
 }
 

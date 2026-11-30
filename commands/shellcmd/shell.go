@@ -2,8 +2,10 @@ package shellcmd
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -66,9 +68,9 @@ func turnOn() error {
 	res := shellsetup.TurnOn(st)
 	switch res.Status {
 	case shellsetup.StatusAdded:
-		ui.Success("Added boost to %s. Open a new terminal, then type your aliases directly.", res.Target.File)
+		ui.Success("Added boost to %s. Open a new terminal, then type your aliases directly.", setupFiles(res))
 	case shellsetup.StatusAlreadySet:
-		ui.Success("Already set up in %s", res.Target.File)
+		ui.Success("Already set up in %s", setupFiles(res))
 	case shellsetup.StatusSkipped:
 		return fmt.Errorf("shell setup is turned off by BOOST_NO_SHELL_SETUP or CI")
 	case shellsetup.StatusUnsupported:
@@ -76,7 +78,29 @@ func turnOn() error {
 	default:
 		return res.Err
 	}
+	if res.Blocked() {
+		ui.Warn("PowerShell blocks profile scripts on this computer, so aliases can't be typed directly there yet.")
+		ui.Hint("Allow them once with: " + ui.ExecutionPolicyFix)
+	}
 	return nil
+}
+
+func GuardZshCompdef(script, name string) string {
+	plain := "compdef _" + name + " " + name
+	guarded := "if (( ! ${+functions[compdef]} )); then autoload -Uz compinit && compinit -i 2>/dev/null; fi\n" +
+		"(( ${+functions[compdef]} )) && " + plain
+	return strings.Replace(script, "\n"+plain+"\n", "\n"+guarded+"\n", 1)
+}
+
+func setupFiles(res shellsetup.Result) string {
+	if len(res.Targets) == 0 {
+		return res.Target.File
+	}
+	files := make([]string, 0, len(res.Targets))
+	for _, t := range res.Targets {
+		files = append(files, t.File)
+	}
+	return strings.Join(files, ", ")
 }
 
 func turnOff() error {
@@ -113,7 +137,12 @@ func printScript(cmd *cobra.Command, args []string) error {
 	case "bash":
 		return cmd.Root().GenBashCompletionV2(out, true)
 	case "zsh":
-		return cmd.Root().GenZshCompletion(out)
+		var b strings.Builder
+		if err := cmd.Root().GenZshCompletion(&b); err != nil {
+			return err
+		}
+		_, err := io.WriteString(out, GuardZshCompdef(b.String(), cmd.Root().Name()))
+		return err
 	case "fish":
 		return cmd.Root().GenFishCompletion(out, true)
 	case "powershell":

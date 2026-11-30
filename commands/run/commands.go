@@ -11,5 +11,6 @@ func Commands() []*cobra.Command {
 		NewInteractiveCmd(),
 		NewHasCmd(),
 		NewDirectRunCmd(),
+		NewFunctionsCmd(),
 	}
 }

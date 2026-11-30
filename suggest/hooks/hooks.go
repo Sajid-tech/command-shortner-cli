@@ -17,7 +17,7 @@ func Script(shellName, logFile string) (string, error) {
 	case "fish":
 		return fish(shell.QuotePosix(logFile)) + fishDirect, nil
 	case "powershell", "pwsh":
-		return powershell(logFile) + powershellDirect, nil
+		return powershell(logFile) + powershellDirect(BoostExecutable()), nil
 	}
 	return "", fmt.Errorf("unsupported shell %q (use bash, zsh, fish or powershell)", shellName)
 }

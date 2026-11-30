@@ -166,7 +166,7 @@ settings:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `shell` | `$SHELL`, or PowerShell on Windows | Shell used to run commands |
+| `shell` | `$SHELL`. On Windows: CMD for commands that only call programs (faster), otherwise PowerShell 7 or Windows PowerShell | Shell used to run commands. `&&` and `\|\|` work in every shell. |
 | `editor` | `$VISUAL` / `$EDITOR` | Editor for `boost edit` |
 | `notify_after` | `30` | Desktop notification for commands longer than this many seconds. `-1` turns it off. |
 | `update_check` | `true` | Check npm for a new version once a day |

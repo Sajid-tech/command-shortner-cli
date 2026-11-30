@@ -23,7 +23,7 @@ That's the whole idea: save a long command once, run it with a short name.
 
 ## 3. Open a new terminal
 
-Installing boost also sets up your shell, so in a new terminal you can type your aliases directly, and press Tab to finish names:
+Installing boost also sets up your shell (bash, zsh, fish, PowerShell, Git Bash), so in a new terminal you can type your aliases directly, and press Tab to finish names:
 
 ```bash
 gs          # same as: boost gs

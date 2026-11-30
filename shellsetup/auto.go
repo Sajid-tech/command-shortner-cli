@@ -24,9 +24,19 @@ const (
 )
 
 type Result struct {
-	Status Status
-	Target Target
-	Err    error
+	Status  Status
+	Target  Target
+	Targets []Target
+	Err     error
+}
+
+func (r Result) Blocked() bool {
+	for _, t := range r.Targets {
+		if t.Blocked {
+			return true
+		}
+	}
+	return false
 }
 
 func (r Result) Ready() bool { return r.Status == StatusAdded || r.Status == StatusAlreadySet }
@@ -51,43 +61,68 @@ func Auto(st *storage.State) Result {
 	if err != nil {
 		return Result{Status: StatusFailed, Err: err}
 	}
-	target, err := Detect(home, os.Getenv("SHELL"), runtime.GOOS)
+	targets, err := DetectAll(home, os.Getenv("SHELL"), runtime.GOOS)
 	if err != nil {
 		return Result{Status: StatusUnsupported, Err: err}
 	}
-	added, err := Install(target)
-	if err != nil {
-		return Result{Status: StatusFailed, Target: target, Err: err}
+	res := Result{Status: StatusAlreadySet, Target: targets[0]}
+	var firstErr error
+	for _, target := range targets {
+		added, err := Install(target)
+		if err != nil {
+			if firstErr == nil {
+				firstErr = err
+			}
+			continue
+		}
+		res.Targets = append(res.Targets, target)
+		if added {
+			res.Status = StatusAdded
+		}
 	}
+	if len(res.Targets) == 0 {
+		return Result{Status: StatusFailed, Target: targets[0], Err: firstErr}
+	}
+	res.Target = res.Targets[0]
 	st.ShellSetup = stateDone
-	st.ShellFile = target.File
+	st.ShellFile = res.Target.File
 	_ = st.Save()
-	if added {
-		return Result{Status: StatusAdded, Target: target}
-	}
-	return Result{Status: StatusAlreadySet, Target: target}
+	return res
 }
 
 func TurnOff(st *storage.State) (string, bool, error) {
-	file := st.ShellFile
-	if file == "" {
-		if home, err := os.UserHomeDir(); err == nil {
-			if t, err := Detect(home, os.Getenv("SHELL"), runtime.GOOS); err == nil {
-				file = t.File
+	files := []string{}
+	if st.ShellFile != "" {
+		files = append(files, st.ShellFile)
+	}
+	if home, err := os.UserHomeDir(); err == nil {
+		if targets, err := DetectAll(home, os.Getenv("SHELL"), runtime.GOOS); err == nil {
+			for _, t := range targets {
+				files = append(files, t.File)
 			}
 		}
 	}
-	removed := false
-	if file != "" {
-		var err error
-		removed, err = Uninstall(file)
+	shown, removedAny := "", false
+	seen := map[string]bool{}
+	for _, file := range files {
+		if seen[file] {
+			continue
+		}
+		seen[file] = true
+		if shown == "" {
+			shown = file
+		}
+		removed, err := Uninstall(file)
 		if err != nil {
-			return file, false, err
+			return file, removedAny, err
+		}
+		if removed && !removedAny {
+			shown, removedAny = file, true
 		}
 	}
 	st.ShellSetup = stateOff
 	st.ShellFile = ""
-	return file, removed, st.Save()
+	return shown, removedAny, st.Save()
 }
 
 func TurnOn(st *storage.State) Result {

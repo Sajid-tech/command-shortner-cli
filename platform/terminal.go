@@ -5,10 +5,18 @@ import (
 	"runtime"
 )
 
-func OpenTerminal() (*os.File, error) {
-	name := "/dev/tty"
-	if runtime.GOOS == "windows" {
-		name = "CONOUT$"
+func TerminalDevice(goos string) string {
+	if goos == "windows" {
+		return "CONOUT$"
 	}
-	return os.OpenFile(name, os.O_WRONLY, 0)
+	return "/dev/tty"
+}
+
+func OpenTerminal() (*os.File, error) {
+	name := TerminalDevice(runtime.GOOS)
+	f, err := os.OpenFile(name, os.O_RDWR, 0)
+	if err != nil {
+		f, err = os.OpenFile(name, os.O_WRONLY, 0)
+	}
+	return f, err
 }
